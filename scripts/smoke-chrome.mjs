@@ -23,8 +23,9 @@ import { checkHomeCase, FIRST_TIME_CASE, readHomeState, SET_UP_CASE } from './sm
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(ROOT, 'dist')
-const CONFIG_FILE = join(ROOT, '.chrome-cdp.json')
-const PROFILE = join(ROOT, '.chrome-profile')
+const SMOKE_WORK = join(ROOT, '.chrome-cdp-work')
+const CONFIG_FILE = process.env.SMOKE_CHROME_CONFIG ?? join(SMOKE_WORK, 'smoke-chrome.json')
+const PROFILE = process.env.SMOKE_CHROME_PROFILE ?? join(SMOKE_WORK, 'smoke-chrome-profile')
 const DEFAULT_CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 
 const norm = p => resolve(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
