@@ -24,7 +24,7 @@ type PriorityTier = {
 
 const ABOUT_LINKS: AboutLink[] = [
   { label: 'Project Repository', href: 'https://github.com/MeGaNeKoS/GeoBypasser' },
-  { label: 'Known Website Bypass Rules and Community Proxies', href: 'https://github.com/MeGaNeKoS/GeoBypass-Rules' },
+  { label: 'Community rules repository', href: 'https://github.com/MeGaNeKoS/GeoBypass-Rules' },
   { label: 'Support on Ko-fi', href: 'https://ko-fi.com/meganeko__' },
   { label: 'Support on Patreon', href: 'https://www.patreon.com/c/__meganeko__' },
 ]
