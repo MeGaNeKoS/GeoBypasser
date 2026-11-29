@@ -58,6 +58,7 @@ export function showImportFailure (message: string, chooseAnother: () => void): 
 function reviewBody (review: ImportReview, decisions: ImportDecisions): Node[] {
   return [
     ...plannedGroup(review),
+    ...alreadyPresentGroup(review),
     ...attentionGroup([...review.notes.refused, ...review.notes.ignored]),
     ...duplicateGroup(review.duplicates, decisions),
     ...settingGroup(review.settingChanges, decisions),
@@ -67,6 +68,12 @@ function reviewBody (review: ImportReview, decisions: ImportDecisions): Node[] {
 function plannedGroup (review: ImportReview): Node[] {
   if (!plannedGroupShown(review)) return []
   return [element('h3', {}, PLANNED_HEADING), element('p', {}, describePlanned(review.adds))]
+}
+
+function alreadyPresentGroup (review: ImportReview): Node[] {
+  if (review.rulesAlreadyPresent === 0) return []
+  const noun = review.rulesAlreadyPresent === 1 ? 'rule' : 'rules'
+  return [element('p', {}, `${review.rulesAlreadyPresent} ${noun} already present`)]
 }
 
 function attentionGroup (notes: ImportNote[]): Node[] {

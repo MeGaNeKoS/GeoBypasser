@@ -6,11 +6,12 @@ import { duplicateKeysOf, mapAfterImport } from '@utils/mapImport'
 import { storedProxyLabel } from '@utils/pageView'
 import { applyImportedProxy, duplicateIndexOf } from '@utils/proxyDraft'
 import type { DuplicateChoice } from '@utils/proxyDraft'
+import { exportedRule } from '@utils/ruleExport'
 
 export type ReviewTargets = Pick<GeoBypassSettings, 'proxyList' | 'rules' | 'keepAliveRules' | 'perWebsiteOverride'> & ImportableSettings
 
 export type DuplicateResolution = 'keepExisting' | 'useNew' | 'keepBoth'
-export type DuplicateKind = 'proxy' | 'site' | 'keepAlive'
+export type DuplicateKind = 'proxy' | 'site' | 'keepAlive' | 'rule'
 
 export interface ReviewDuplicate {
   key: string
@@ -32,8 +33,14 @@ export interface ImportReview {
   adds: AddCounts
   notes: { refused: ImportNote[]; ignored: ImportNote[] }
   duplicates: ReviewDuplicate[]
+  rulesAlreadyPresent: number
   settingChanges: SettingChange[]
   canImport: boolean
+}
+
+interface RuleWrite {
+  rule: ProxyRule;
+  storedIndex: number | undefined;
 }
 
 export interface ImportDecisions {
@@ -80,14 +87,16 @@ export function reviewImport (
   const rules = remapped.rules ?? []
   const keepAliveRules = remapped.keepAliveRules ?? {}
   const siteOverrides = remapped.perWebsiteOverride ?? {}
+  const rulesAlreadyPresent = rules.filter(rule => isIdenticalToStored(stored.rules, rule)).length
   const duplicates = [
     ...proxyDuplicates(stored.proxyList, proxies),
+    ...ruleDuplicates(stored.rules, rules),
     ...mapDuplicates('site', stored.perWebsiteOverride, siteOverrides, stored.proxyList),
     ...mapDuplicates('keepAlive', stored.keepAliveRules ?? {}, keepAliveRules, stored.proxyList),
   ]
   const adds: AddCounts = {
     proxies: proxies.length - duplicateCount(duplicates, 'proxy'),
-    rules: rules.length,
+    rules: rules.length - rulesAlreadyPresent - duplicateCount(duplicates, 'rule'),
     keepAliveRules: Object.keys(keepAliveRules).length - duplicateCount(duplicates, 'keepAlive'),
     siteOverrides: Object.keys(siteOverrides).length - duplicateCount(duplicates, 'site'),
   }
@@ -99,6 +108,7 @@ export function reviewImport (
       ignored: notes.filter(note => note.kind === 'ignored'),
     },
     duplicates,
+    rulesAlreadyPresent,
     settingChanges,
     canImport: totalOf(adds) + duplicates.length > 0 || settingChanges.length > 0,
   }
@@ -130,15 +140,16 @@ export function applyImportDecisions (
   }
   const importedSettings: ImportableSettings = { ...storedSettings, ...remapped }
   const applied = decisions.settings.filter(setting => review.settingChanges.some(change => change.setting === setting))
+  const ruleWrites = ruleWritesFor(stored.rules, remapped.rules ?? [], review.duplicates, decisions)
   return {
     targets: {
       proxyList: applyProxies(stored.proxyList, proxies, review.duplicates, decisions, copyIdFor),
-      rules: [...stored.rules, ...(remapped.rules ?? [])],
+      rules: applyRuleWrites(stored.rules, ruleWrites),
       keepAliveRules: applyMap('keepAlive', stored.keepAliveRules ?? {}, remapped.keepAliveRules ?? {}, review.duplicates, decisions),
       perWebsiteOverride: applyMap('site', stored.perWebsiteOverride, remapped.perWebsiteOverride ?? {}, review.duplicates, decisions),
       ...withAppliedSettings(storedSettings, importedSettings, applied),
     },
-    added: addedCounts(remapped, review.duplicates, decisions),
+    added: { ...addedCounts(remapped, review.duplicates, decisions), rules: ruleWrites.length },
   }
 }
 
@@ -172,6 +183,10 @@ function plannedCopyId (index: number): string {
 
 function proxyKey (index: number) {
   return `proxy:${index}`
+}
+
+function ruleKey (index: number) {
+  return `rule:${index}`
 }
 
 function resolutionOf (decisions: ImportDecisions, key: string): DuplicateResolution {
@@ -232,6 +247,53 @@ function proxyDuplicates (stored: ProxyListItem[], incoming: ProxyListItem[]): R
       storedIndex,
     }]
   })
+}
+
+function ruleDuplicates (stored: ProxyRule[], incoming: ProxyRule[]): ReviewDuplicate[] {
+  return incoming.flatMap((rule, index) => {
+    if (isIdenticalToStored(stored, rule)) return []
+    const storedIndex = stored.findIndex(entry => entry.name === rule.name)
+    if (storedIndex === -1) return []
+    return [{
+      key: ruleKey(index),
+      kind: 'rule',
+      label: rule.name,
+      allowedResolutions: MAP_RESOLUTIONS,
+      resolution: DEFAULT_RESOLUTION,
+      storedIndex,
+    }]
+  })
+}
+
+function isIdenticalToStored (stored: ProxyRule[], rule: ProxyRule): boolean {
+  const serialized = serializedRule(rule)
+  return stored.some(entry => serializedRule(entry) === serialized)
+}
+
+function serializedRule (rule: ProxyRule): string {
+  return JSON.stringify(exportedRule(rule, true))
+}
+
+function ruleWritesFor (
+  stored: ProxyRule[],
+  incoming: ProxyRule[],
+  duplicates: ReviewDuplicate[],
+  decisions: ImportDecisions,
+): RuleWrite[] {
+  return incoming.flatMap((rule, index) => {
+    if (isIdenticalToStored(stored, rule)) return []
+    const duplicate = duplicateOf(duplicates, ruleKey(index))
+    if (!duplicate) return [{ rule, storedIndex: undefined }]
+    if (resolutionFor(duplicate, decisions) !== 'useNew') return []
+    return [{ rule, storedIndex: duplicate.storedIndex }]
+  })
+}
+
+function applyRuleWrites (stored: ProxyRule[], writes: RuleWrite[]): ProxyRule[] {
+  return writes.reduce<ProxyRule[]>((list, write) => {
+    if (write.storedIndex === undefined) return [...list, write.rule]
+    return list.map((entry, position) => position === write.storedIndex ? write.rule : entry)
+  }, stored)
 }
 
 function mapDuplicates (
@@ -306,10 +368,9 @@ function skippedCount (kind: DuplicateKind, duplicates: ReviewDuplicate[], decis
   return duplicates.filter(duplicate => duplicate.kind === kind && resolutionFor(duplicate, decisions) === 'keepExisting').length
 }
 
-function addedCounts (incoming: IncomingTargets, duplicates: ReviewDuplicate[], decisions: ImportDecisions): AddCounts {
+function addedCounts (incoming: IncomingTargets, duplicates: ReviewDuplicate[], decisions: ImportDecisions): Omit<AddCounts, 'rules'> {
   return {
     proxies: (incoming.proxyList?.length ?? 0) - skippedCount('proxy', duplicates, decisions),
-    rules: incoming.rules?.length ?? 0,
     keepAliveRules: Object.keys(incoming.keepAliveRules ?? {}).length - skippedCount('keepAlive', duplicates, decisions),
     siteOverrides: Object.keys(incoming.perWebsiteOverride ?? {}).length - skippedCount('site', duplicates, decisions),
   }

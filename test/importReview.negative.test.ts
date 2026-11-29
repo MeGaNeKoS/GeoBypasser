@@ -100,6 +100,7 @@ describe('the planned group when nothing can be added', () => {
         allowedResolutions: ['keepExisting', 'useNew', 'keepBoth'],
         resolution: 'keepExisting',
       }],
+      rulesAlreadyPresent: 0,
       settingChanges: [],
       canImport: true,
     }
