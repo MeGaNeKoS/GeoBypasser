@@ -210,9 +210,13 @@ function finalProxyId (
   copyIdFor: (index: number) => string,
 ): string {
   const storedIndex = duplicateIndexOf(stored, proxy)
-  if (storedIndex === undefined) return proxy.id
+  if (storedIndex === undefined) return isIdStored(stored, proxy.id) ? copyIdFor(index) : proxy.id
   if (resolutionOf(decisions, proxyKey(index)) === 'keepBoth') return copyIdFor(index)
   return stored[storedIndex].id
+}
+
+function isIdStored (stored: ProxyListItem[], id: string): boolean {
+  return stored.some(entry => entry !== null && entry.id === id)
 }
 
 function remapIncoming (incoming: IncomingTargets, proxyIds: Map<string, string>): IncomingTargets {
@@ -336,7 +340,7 @@ function duplicateOf (duplicates: ReviewDuplicate[], key: string) {
 }
 
 function applyProxies (
-  stored: ProxyListItem[],
+  storedProxies: ProxyListItem[],
   incoming: ProxyListItem[],
   duplicates: ReviewDuplicate[],
   decisions: ImportDecisions,
@@ -344,10 +348,13 @@ function applyProxies (
 ): ProxyListItem[] {
   return incoming.reduce<ProxyListItem[]>((list, proxy, index) => {
     const duplicate = duplicateOf(duplicates, proxyKey(index))
-    if (!duplicate) return applyImportedProxy(list, { proxy, copyId: copyIdFor(index) })
+    if (!duplicate) {
+      const id = finalProxyId(storedProxies, proxy, index, decisions, copyIdFor)
+      return applyImportedProxy(list, { proxy: { ...proxy, id }, copyId: copyIdFor(index) })
+    }
     const choice = PROXY_CHOICES[resolutionFor(duplicate, decisions)]
     return applyImportedProxy(list, { proxy, duplicateIndex: duplicate.storedIndex, choice, copyId: copyIdFor(index) })
-  }, stored)
+  }, storedProxies)
 }
 
 function applyMap<T>(

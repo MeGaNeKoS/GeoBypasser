@@ -112,13 +112,36 @@ export type StoredSections = {
 
 export type StoredSectionKey = keyof StoredSections
 
-export async function readStoredSections (): Promise<StoredSections> {
+function proxyListWithUniqueIds (list: unknown[], newId: () => string): unknown[] {
+  const seenIds = new Set<unknown>()
+  return list.map(entry => {
+    if (!isPlainObject(entry)) return entry
+    if (!seenIds.has(entry.id)) {
+      seenIds.add(entry.id)
+      return entry
+    }
+    const id = newId()
+    seenIds.add(id)
+    return { ...entry, id }
+  })
+}
+
+async function repairedProxyList (stored: unknown, newId: () => string): Promise<unknown> {
+  if (!Array.isArray(stored)) return stored
+  const repaired = proxyListWithUniqueIds(stored, newId)
+  if (repaired.every((entry, index) => entry === stored[index])) return stored
+  console.warn(`[${APP_NAME}] Proxy list held duplicate ids. Gave each duplicate a new id and saved the list.`)
+  await writeSections({ [STORAGE_KEYS.proxyList]: repaired })
+  return repaired
+}
+
+export async function readStoredSections (newProxyId: () => string = () => crypto.randomUUID()): Promise<StoredSections> {
   const result = await browser.storage.local.get(Object.values(STORAGE_KEYS)) as Record<string, unknown>
   if (!result || Object.keys(result).length === 0) {
     console.warn(`[${APP_NAME}] No config found. Using default settings.`)
   }
   return {
-    [STORAGE_KEYS.proxyList]: result[STORAGE_KEYS.proxyList],
+    [STORAGE_KEYS.proxyList]: await repairedProxyList(result[STORAGE_KEYS.proxyList], newProxyId),
     [STORAGE_KEYS.defaultProxy]: result[STORAGE_KEYS.defaultProxy],
     [STORAGE_KEYS.fallbackDirect]: result[STORAGE_KEYS.fallbackDirect],
     [STORAGE_KEYS.testProxyUrl]: result[STORAGE_KEYS.testProxyUrl],
