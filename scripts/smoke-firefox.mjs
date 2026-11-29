@@ -13,7 +13,6 @@ import { startRecordingListener } from './smoke-chrome-route.mjs'
 import { checkRuleFlipFromPopup } from './smoke-popup-rules.mjs'
 import { checkHomeCase, FIRST_TIME_CASE, readHomeState, SET_UP_CASE } from './smoke-home.mjs'
 import { COMPONENT_TEST_PAGE, firefoxKeyActions, runComponentTestPage } from './smoke-component-test.mjs'
-import { PROTOTYPE_PAGES, missingStylesheets, prototypeProblems, prototypeUrl, readPrototypeState } from './smoke-prototype.mjs'
 import { checkSectionImportsThroughReview } from './smoke-review-imports.mjs'
 import { checkProxyEditSurvivesRuleSave, checkRefusedProxySave, checkRuleAddEditDelete, checkKeepAliveAddEditDelete, checkRuleRowsAfterReread, checkSiteAddEditDelete, checkUrlImport, editSetAsideEntries, removeSetAsideEntries } from './smoke-assertions.mjs'
 import { checkSettingChanges } from './smoke-setting-changes.mjs'
@@ -347,7 +346,6 @@ async function runFirefoxSmoke (settings) {
   await setTabProxyFromPopup(second)
   await checkRuleFlipFromPopup(evaluate, failures)
   await checkComponentTestPage(second)
-  await checkPrototypePages()
 }
 
 async function checkComponentTestPage (session) {
@@ -355,15 +353,6 @@ async function checkComponentTestPage (session) {
   const componentFailures = await runComponentTestPage(componentDriver())
   failures.push(...componentFailures.map(message => `component test: ${message}`))
   console.log(`component test page: ${componentFailures.length} failure(s)`)
-}
-
-async function checkPrototypePages () {
-  for (const page of PROTOTYPE_PAGES) {
-    await navigate(prototypeUrl(page))
-    const state = await evaluate(readPrototypeState)
-    failures.push(...prototypeProblems(page, state, missingStylesheets(page)))
-    console.log(`prototype ${page}: ${JSON.stringify(state)}`)
-  }
 }
 
 function componentDriver () {

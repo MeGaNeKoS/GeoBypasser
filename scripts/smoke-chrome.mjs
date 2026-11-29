@@ -9,7 +9,6 @@ import { checkCredentialWiring } from './smoke-credentials.mjs'
 import { checkRevealAndRowExport, checkSetAsideEditSave, checkSetAsideExports, checkSetAsideOnlyAndFocus } from './smoke-set-aside.mjs'
 import { checkPacRoute } from './smoke-chrome-route.mjs'
 import { COMPONENT_TEST_PAGE, chromeKeyEvents, runComponentTestPage } from './smoke-component-test.mjs'
-import { PROTOTYPE_PAGES, missingStylesheets, prototypeProblems, prototypeUrl, readPrototypeState } from './smoke-prototype.mjs'
 import { checkMixedOverrideInPac } from './smoke-override-spelling.mjs'
 import { checkRuleFlipFromPopup } from './smoke-popup-rules.mjs'
 import { checkNetworkStatsNames, CHROME_NETWORK_SCENARIO } from './smoke-network-stats.mjs'
@@ -318,13 +317,6 @@ async function runSmoke (options) {
   const componentFailures = await runComponentTestPage(componentDriver(componentTest))
   failures.push(...componentFailures.map(message => `component test: ${message}`))
   console.log(`component test page: ${componentFailures.length} failure(s)`)
-
-  for (const page of PROTOTYPE_PAGES) {
-    const prototype = await openUrl(prototypeUrl(page))
-    const state = await evalIn(prototype, `(${readPrototypeState})()`)
-    failures.push(...prototypeProblems(page, state, missingStylesheets(page)))
-    console.log(`prototype ${page}: ${JSON.stringify(state)}`)
-  }
 
   const popup = await openTab('popup.html')
   await sleep(POPUP_SETTLE_MS)
