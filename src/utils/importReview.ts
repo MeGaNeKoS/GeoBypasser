@@ -256,7 +256,7 @@ function proxyDuplicates (stored: ProxyListItem[], incoming: ProxyListItem[]): R
 function ruleDuplicates (stored: ProxyRule[], incoming: ProxyRule[]): ReviewDuplicate[] {
   return incoming.flatMap((rule, index) => {
     if (isIdenticalToStored(stored, rule)) return []
-    const storedIndex = stored.findIndex(entry => entry.name === rule.name)
+    const storedIndex = stored.findIndex(entry => entry !== null && entry.name === rule.name)
     if (storedIndex === -1) return []
     return [{
       key: ruleKey(index),
