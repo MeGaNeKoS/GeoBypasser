@@ -15,10 +15,13 @@ const NO_RESPONSE_REASON = 'no response through this proxy.'
 const TIMEOUT_ERROR_NAME = 'AbortError'
 const REFUSED_REASON = 'the proxy refused the connection: the address is not allowed or the login is wrong.'
 const UNREACHABLE_REASON = 'the proxy could not be reached.'
+const TUNNEL_REFUSED_REASON = 'the proxy would not open a connection to this address.'
 
 const REASON_BY_ERROR_CODE: Record<string, string> = {
   NS_ERROR_PROXY_FORBIDDEN: REFUSED_REASON,
   NS_ERROR_PROXY_CONNECTION_REFUSED: UNREACHABLE_REASON,
+  'net::ERR_PROXY_CONNECTION_FAILED': UNREACHABLE_REASON,
+  'net::ERR_TUNNEL_CONNECTION_FAILED': TUNNEL_REFUSED_REASON,
 }
 
 export function proxyTestPanelOf (outcome: ProxyTestOutcome): ProxyTestPanel {
