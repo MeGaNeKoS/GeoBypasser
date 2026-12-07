@@ -1,5 +1,5 @@
 import { countPhrase, keepAliveRulesPhrase } from '@utils/homeView'
-import type { GetStartedState, HomeStatus, HomeView, ProxiesSummary, RouteRow, SetAsideLink, SetAsideSummary } from '@utils/homeView'
+import type { HomeStatus, HomeView, ProxiesSummary, RouteRow, SetAsideLink, SetAsideSummary } from '@utils/homeView'
 import { badge } from '../components/feedback'
 import { button, buttonGroup } from '../components/button'
 import type { ButtonVariant } from '../components/button'

@@ -1,4 +1,4 @@
-import type { KeepAliveProxyRule, ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
 import type { GeoBypassSettings } from '@customTypes/settings'
 import { findSettingChanges, withAppliedSettings } from '@utils/importFiles'
 import type { ImportableSetting, ImportableSettings, ImportNote, SettingChange } from '@utils/importFiles'

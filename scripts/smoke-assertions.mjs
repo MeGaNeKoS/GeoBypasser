@@ -105,7 +105,7 @@ const SMOKE_SITE_DOMAIN = 'smoke.example'
 const SMOKE_SITE_RENAMED = 'smoke-renamed.example'
 const SMOKE_SITE_PROXY = 'proxy-good'
 
-export async function checkSiteAddEditDelete (run, failures) {
+export async function checkSiteAddEditDelete (run) {
   const before = await run(readLocalStorage)
   const startingSites = before.perWebsiteOverride ?? {}
   await run(openNewSiteSheet)
@@ -219,7 +219,7 @@ const KEEP_ALIVE_SMOKE_PROXY = CREDENTIAL_PROXY.id
 const KEEP_ALIVE_SMOKE_TAB_URL = 'smoke.example'
 const KEEP_ALIVE_SMOKE_TAB_URL_EDITED = 'smoke-edited.example'
 
-export async function checkKeepAliveAddEditDelete (run, failures) {
+export async function checkKeepAliveAddEditDelete (run) {
   const startingRules = (await run(readLocalStorage)).keepAliveRules ?? {}
   await run(openNewKeepAliveSheet)
   await waitForKeepAliveSheetFields(run, 'the keep-alive sheet fields to render')

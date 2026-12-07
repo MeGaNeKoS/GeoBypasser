@@ -88,7 +88,6 @@ type HomeFacts = {
 
 const NOT_IN_EFFECT_SENTENCE = 'Your settings are saved but not in effect.'
 const NOTHING_ROUTED_SENTENCE = 'Nothing is routed yet. Add a proxy for your rules to use.'
-const SITES_SECTION = 'sites'
 const CONNECTS_DIRECTLY_NOTE = 'If a proxy fails: connect directly'
 const REQUEST_FAILS_NOTE = 'If a proxy fails: the request fails'
 

@@ -122,8 +122,8 @@ describe('testProxyConfigQueued', () => {
   it('processes queued tests sequentially', async () => {
     const fetchSpy = jest.spyOn(require('@utils/generic'), 'fetchWithTimeout').mockResolvedValue({ ok: true } as any)
     const results: string[] = []
-    await testProxyConfigQueued(proxy, 'https://t', r => { results.push('1') })
-    await testProxyConfigQueued(proxy, 'https://t', r => { results.push('2') })
+    await testProxyConfigQueued(proxy, 'https://t', () => { results.push('1') })
+    await testProxyConfigQueued(proxy, 'https://t', () => { results.push('2') })
     await Promise.resolve()
     await Promise.resolve()
     expect(results).toEqual(['1', '2'])
