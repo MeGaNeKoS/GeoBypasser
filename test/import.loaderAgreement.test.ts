@@ -10,7 +10,7 @@ interface Entry {
   loaded: boolean;
 }
 
-const SECTIONS: Record<Kind, { imports: (value: any) => boolean; loads: (value: any) => boolean }> = {
+const SECTIONS: Record<Kind, { imports: (value: unknown) => boolean; loads: (value: unknown) => boolean }> = {
   rule: {
     imports: value => refuseRules([value]).accepted.length === 1,
     loads: value => usableRules([value]).length === 1,

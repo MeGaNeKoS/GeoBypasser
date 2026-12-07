@@ -37,7 +37,7 @@ describe('keep-alive entries that are set aside', () => {
   afterEach(() => { jest.useRealTimers() })
 
   it('starts keep-alive only for the usable entry, as if the set aside one were deleted', async () => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in setAsideStored).map(k => [k, setAsideStored[k]]))
     })
@@ -59,7 +59,7 @@ describe('keep-alive rule with an invalid test URL', () => {
   afterEach(() => { jest.useRealTimers() })
 
   it('keeps the rule and uses the default test URL in its place', async () => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in invalidUrlStored).map(k => [k, invalidUrlStored[k]]))
     })

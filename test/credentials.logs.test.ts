@@ -73,7 +73,7 @@ describe.each(['firefox', 'chrome'] as BackgroundName[])('%s background console 
     logged = []
     captureConsole()
     storeLocally(stored)
-    global.fetch = jest.fn(async () => ({ ok: true, status: 200 })) as any
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200 }) as Response)
   })
 
   afterEach(() => {

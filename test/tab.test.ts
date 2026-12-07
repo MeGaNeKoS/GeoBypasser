@@ -3,6 +3,7 @@ import { makeOnActiveHandler, makeOnUpdateHandler } from '@core/keepAlive'
 import { keepAlivePorts, maybeUpdateProxyKeepAlive } from './keepAliveHarness'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import type { ProxyListItem } from '@customTypes/proxy'
+import type { Tabs } from 'webextension-polyfill'
 import { browser } from './setup'
 
 beforeEach(() => { jest.clearAllMocks() })
@@ -56,13 +57,13 @@ describe('onUpdate/onActive handlers', () => {
     }
     jest.useFakeTimers()
     const onUpdate = makeOnUpdateHandler(cfg, states, keepAlivePorts)
-    onUpdate(1, { url: 'https://example.com' } as any, { url: 'https://old.com', discarded: false } as any)
+    onUpdate(1, { url: 'https://example.com' } as Tabs.OnUpdatedChangeInfoType, { url: 'https://old.com', discarded: false } as Tabs.Tab)
     expect(states.p1.activeTabs.get('example.com')?.has(1)).toBe(true)
     expect(states.p1.timer).not.toBeNull()
 
     browser.tabs.get.mockResolvedValue({ id: 1, url: 'https://example.com', discarded: false })
     const onActive = makeOnActiveHandler(cfg, states, keepAlivePorts)
-    await onActive({ tabId: 1 } as any)
+    await onActive({ tabId: 1 } as Tabs.OnActivatedActiveInfoType)
     expect(states.p1.activeTabs.get('example.com')?.has(1)).toBe(true)
     jest.useRealTimers()
   })

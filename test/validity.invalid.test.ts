@@ -1,11 +1,11 @@
 import { isValidKeepAliveRule, isValidOverrideEntry, isValidPattern, isValidProxyItem, isValidRule, isValidStaticExtensions, isValidTestUrl } from '@utils/validity'
-import type { ProxyListItem } from '@customTypes/proxy'
+import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
 
 function proxy (overrides: Partial<ProxyListItem>): ProxyListItem {
   return { id: 'p1', type: 'http', host: 'proxy.example', port: 8080, proxyDNS: false, ...overrides } as ProxyListItem
 }
 
-function rule (overrides: Record<string, unknown> = {}): any {
+function rule (overrides: Record<string, unknown> = {}): ProxyRule {
   return { active: true, name: 'r', match: ['https://example.com/*'], proxyId: 'p1', ...overrides }
 }
 

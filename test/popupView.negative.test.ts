@@ -1,7 +1,7 @@
 import { hostForTabUrl, needsFixingLine, popupRuleRows, popupRuleSummary, popupTestResultLine, popupUsingLine } from '@utils/popupView'
-import type { ProxyListItem } from '@customTypes/proxy'
+import type { ProxyListItem, ProxyTestResult } from '@customTypes/proxy'
 
-const setAside: ProxyListItem = { id: 'broken', label: 'Broken' } as any
+const setAside = { id: 'broken', label: 'Broken' } as ProxyListItem
 
 describe('the Using line without a proxy or with an unknown one', () => {
   it('reads No site proxy when nothing is set, even when control is elsewhere', () => {
@@ -65,6 +65,6 @@ describe('the popup host without a usable URL', () => {
 
 describe('the popup test result line when the test fails', () => {
   it('names the error instead of a proxy', () => {
-    expect(popupTestResultLine({ success: false, proxy: '', error: 'Connection refused' } as any)).toBe('Failed: Connection refused')
+    expect(popupTestResultLine({ success: false, proxy: '', error: 'Connection refused' } as ProxyTestResult)).toBe('Failed: Connection refused')
   })
 })

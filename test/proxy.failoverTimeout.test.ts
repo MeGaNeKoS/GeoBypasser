@@ -2,6 +2,7 @@ import { failoverTimeoutFor, makeDefaultProxyHandler, makeProxyHandler, makeTabP
 import { compileRules } from '@utils/storage'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { Proxy } from 'webextension-polyfill'
 
 const STORED_FAILOVER_TIMEOUT_SECONDS = 12
 
@@ -29,13 +30,13 @@ function configWith (): GeoBypassRuntimeSettings {
 describe('stored failover timeout reaches the routing result', () => {
   it('is carried by the rule handler', async () => {
     const res = await makeProxyHandler(configWith())(
-      { url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as any)
+      { url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([expect.objectContaining({ failoverTimeout: STORED_FAILOVER_TIMEOUT_SECONDS })])
   })
 
   it('is carried by the tab handler', async () => {
     const handler = makeTabProxyHandler(configWith(), { 1: 'p1' })
-    const res = await handler({ tabId: 1, url: 'https://x', type: 'script' } as any)
+    const res = await handler({ tabId: 1, url: 'https://x', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res?.proxyInfo).toEqual([expect.objectContaining({ failoverTimeout: STORED_FAILOVER_TIMEOUT_SECONDS })])
   })
 

@@ -1,13 +1,15 @@
 import { makeProxyHandler } from '@utils/proxy'
 import { compileRules } from '@utils/storage'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
+import type { Proxy } from 'webextension-polyfill'
 
-const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false } as any
+const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
 
-function config (staticExtensions?: string): any {
+function config (staticExtensions?: string): GeoBypassRuntimeSettings {
   const rule: ProxyRule = {
     active: true, name: 'r', match: ['https://example.com/*'], proxyId: 'good', staticExtensions,
-  } as any
+  }
   return {
     proxyList: [good],
     defaultProxy: 'good',
@@ -19,8 +21,8 @@ function config (staticExtensions?: string): any {
   }
 }
 
-async function route (cfg: any, url: string) {
-  return makeProxyHandler(cfg)({ url, type: 'image', tabId: -1 } as any)
+async function route (cfg: GeoBypassRuntimeSettings, url: string) {
+  return makeProxyHandler(cfg)({ url, type: 'image', tabId: -1 } as Proxy.OnRequestDetailsType)
 }
 
 describe('a staticExtensions pattern with the g flag', () => {

@@ -1,9 +1,10 @@
 import { answerTestProxyMessage, PROXY_NOT_FOUND_ERROR } from '@core/proxyTest'
 import type { ProxyListItem } from '@customTypes/proxy'
+import type { GeoBypassSettings } from '@customTypes/settings'
 
-const tokyo: ProxyListItem = { id: 'tokyo', type: 'http', host: 'tokyo.lan', port: 8080, proxyDNS: false } as any
-const setAside: ProxyListItem = { id: 'broken', label: 'Broken' } as any
-const settings = { proxyList: [tokyo, setAside], testProxyUrl: 'https://example.test/' } as any
+const tokyo: ProxyListItem = { id: 'tokyo', type: 'http', host: 'tokyo.lan', port: 8080, proxyDNS: false }
+const setAside = { id: 'broken', label: 'Broken' } as ProxyListItem
+const settings = { proxyList: [tokyo, setAside], testProxyUrl: 'https://example.test/' } as GeoBypassSettings
 
 describe('a saved proxy test message that cannot be answered', () => {
   it.each([

@@ -2,6 +2,7 @@ import { failoverTimeoutFor, makeDefaultProxyHandler, makeProxyHandler } from '@
 import { compileRules } from '@utils/storage'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { Proxy } from 'webextension-polyfill'
 
 const proxyWith = (failoverTimeout: unknown): ProxyListItem => ({
   id: 'p1',
@@ -27,7 +28,7 @@ function configWith (proxy: ProxyListItem): GeoBypassRuntimeSettings {
 describe('a stored failover timeout that is not a whole number of seconds, 1 or more, never reaches the browser', () => {
   it.each([0, -5, 2.5, '12'])('is omitted from the rule handler result for %p', async value => {
     const res = await makeProxyHandler(configWith(proxyWith(value)))(
-      { url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as any)
+      { url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([expect.anything()])
     expect(res![0]).not.toHaveProperty('failoverTimeout')
   })

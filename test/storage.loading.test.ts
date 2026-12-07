@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from '@constant/storageKeys'
 import { browser } from './setup'
 
 function storeFixture (data: Record<string, unknown>) {
-  browser.storage.local.get.mockImplementation(async (keys: any) => {
+  browser.storage.local.get.mockImplementation(async (keys: unknown) => {
     if (typeof keys === 'string') return {}
     return Object.fromEntries(
       (keys as string[]).filter(k => k in data).map(k => [k, data[k]]),

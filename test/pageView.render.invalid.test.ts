@@ -26,9 +26,9 @@ describe('page views built from a config with wrong-type and set aside entries',
   it('builds every page view without an exception', () => {
     expect(() => {
       proxyRows(proxyList, () => true)
-      ruleRows(compileRules(rules as any[]), proxyList)
+      ruleRows(compileRules(rules), proxyList)
       proxyOptions(proxyList)
-      popupRules(compileRules(rules as any[]), true)
+      popupRules(compileRules(rules), true)
       overrideRows(perWebsiteOverride, proxyList)
       keepAliveRows(keepAliveRules, proxyList)
     }).not.toThrow()
@@ -47,13 +47,13 @@ describe('page views built from a config with wrong-type and set aside entries',
   })
 
   it('keeps every rule row at its stored index and marks the set aside ones invalid', () => {
-    const rows = ruleRows(compileRules(rules as any[]), proxyList)
+    const rows = ruleRows(compileRules(rules), proxyList)
     expect(rows.map(r => r.index)).toEqual([0, 1, 2, 3, 4, 5, 6])
     expect(rows.map(r => r.invalid)).toEqual([true, true, true, true, false, false, true])
   })
 
   it('shows the stored text of a usable rule row and blanks for a rule without a match list', () => {
-    const rows = ruleRows(compileRules(rules as any[]), proxyList)
+    const rows = ruleRows(compileRules(rules), proxyList)
     expect(rows[4]).toMatchObject({ name: 'good', match: 'https://example.com/*', proxyLabel: 'Good', missingProxy: false })
     expect(rows[3]).toMatchObject({ name: 'partial', match: '', missingProxy: true })
   })
@@ -63,8 +63,8 @@ describe('page views built from a config with wrong-type and set aside entries',
   })
 
   it('does not list set aside rules in the popup', () => {
-    const active = popupRules(compileRules(rules as any[]), true)
-    const inactive = popupRules(compileRules(rules as any[]), false)
+    const active = popupRules(compileRules(rules), true)
+    const inactive = popupRules(compileRules(rules), false)
     expect(active.map(r => r.name)).toEqual(['good'])
     expect(inactive.map(r => r.name)).toEqual(['off'])
   })

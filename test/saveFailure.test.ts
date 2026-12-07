@@ -2,10 +2,10 @@ import { alertUnsavedChanges } from '@utils/saveFailure'
 import { StorageWriteError } from '@utils/storage'
 
 function fakeWindow () {
-  let listener: ((event: { reason: unknown }) => void) | undefined
+  let listener: ((event: PromiseRejectionEvent) => void) | undefined
   return {
-    target: { addEventListener: (_: string, fn: (event: any) => void) => { listener = fn } },
-    fire: (reason: unknown) => listener?.({ reason }),
+    target: { addEventListener: (_: string, fn: (event: PromiseRejectionEvent) => void) => { listener = fn } },
+    fire: (reason: unknown) => listener?.({ reason } as PromiseRejectionEvent),
   }
 }
 

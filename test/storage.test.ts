@@ -53,7 +53,7 @@ describe('updateConfig saves', () => {
     await updateConfig({ rules: runtimeConfig.rules as unknown as GeoBypassSettings['rules'] })
     expect(browser.storage.local.set).toHaveBeenCalled()
     const arg = browser.storage.local.set.mock.calls[0][0]
-    expect(arg[STORAGE_KEYS.rules][0]).not.toHaveProperty('compiledMatch')
+    expect((arg[STORAGE_KEYS.rules] as ProxyRule[])[0]).not.toHaveProperty('compiledMatch')
   })
 
   it('updateConfig saves partial fields', async () => {

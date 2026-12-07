@@ -1,10 +1,11 @@
 import { answerTestProxyMessage } from '@core/proxyTest'
 import type { ProxyListItem, ProxyTestResult } from '@customTypes/proxy'
+import type { GeoBypassSettings } from '@customTypes/settings'
 
-const tokyo: ProxyListItem = { id: 'tokyo', type: 'http', host: 'tokyo.lan', port: 8080, proxyDNS: false } as any
-const custom: ProxyListItem = { id: 'custom-1', type: 'socks', host: 'custom.lan', port: 1080, proxyDNS: true, username: 'u', password: 'secret' } as any
+const tokyo: ProxyListItem = { id: 'tokyo', type: 'http', host: 'tokyo.lan', port: 8080, proxyDNS: false }
+const custom: ProxyListItem = { id: 'custom-1', type: 'socks', host: 'custom.lan', port: 1080, proxyDNS: true, username: 'u', password: 'secret' }
 const TEST_URL = 'https://example.test/'
-const settings = { proxyList: [tokyo], testProxyUrl: TEST_URL } as any
+const settings = { proxyList: [tokyo], testProxyUrl: TEST_URL } as GeoBypassSettings
 const PASSED: ProxyTestResult = { success: true, proxy: 'tokyo.lan:8080' }
 
 describe('a saved proxy test message', () => {

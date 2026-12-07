@@ -19,11 +19,12 @@ describe('generic utilities', () => {
   })
 
   it('fetchWithTimeout resolves and aborts', async () => {
-    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true } as any)
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true } as Response)
     await expect(fetchWithTimeout(new URL('https://a.com'), {}, 50)).resolves.toEqual({ ok: true })
 
-    fetchSpy.mockImplementation((url: any, opts: any) => new Promise((_, reject) => {
-      opts.signal?.addEventListener('abort', () => reject(opts.signal.reason))
+    fetchSpy.mockImplementation((_url, opts) => new Promise((_, reject) => {
+      const signal = opts?.signal
+      if (signal) signal.addEventListener('abort', () => reject(signal.reason))
     }))
     await expect(fetchWithTimeout(new URL('https://a.com'), {}, 5)).rejects.toThrow('Connection timed out')
     fetchSpy.mockRestore()

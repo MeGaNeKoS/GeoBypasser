@@ -1,6 +1,7 @@
 import { isRuleShownInvalid, isProxyShownInvalid } from '@utils/validity'
+import type { ProxyRule } from '@customTypes/proxy'
 
-function rule (overrides: Record<string, unknown> = {}): any {
+function rule (overrides: Record<string, unknown> = {}): ProxyRule {
   return { active: true, name: 'r', match: ['https://example.com/*'], proxyId: 'p1', ...overrides }
 }
 
@@ -16,6 +17,6 @@ describe('isRuleShownInvalid', () => {
 
 describe('isProxyShownInvalid', () => {
   it('is true for a set aside proxy', () => {
-    expect(isProxyShownInvalid({ id: 'p1', type: 'http', host: 'a:1; PROXY x:8080', port: 80, proxyDNS: false } as any)).toBe(true)
+    expect(isProxyShownInvalid({ id: 'p1', type: 'http', host: 'a:1; PROXY x:8080', port: 80, proxyDNS: false })).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import { testProxyConfigQueued } from '@utils/proxy'
 import type { ProxyListItem } from '@customTypes/proxy'
 
-const padded: ProxyListItem = { id: 'good', type: 'http', host: ' good.lan ', port: 8080, proxyDNS: false } as any
+const padded: ProxyListItem = { id: 'good', type: 'http', host: ' good.lan ', port: 8080, proxyDNS: false }
 
 describe('diagnostics proxy test with whitespace around its host', () => {
   afterEach(() => {

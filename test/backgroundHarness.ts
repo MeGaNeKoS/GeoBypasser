@@ -50,7 +50,7 @@ function requestedKeys (keys: unknown, values: Record<string, unknown>): string[
 export async function startBackground (name: BackgroundName) {
   resetBrowserEvents()
   chromeAuthListeners = []
-  ;(global as any).chrome = {
+  ;(global as { chrome?: unknown }).chrome = {
     webRequest: { onAuthRequired: { addListener: (listener: ChromeAuthListener) => { chromeAuthListeners.push(listener) } } },
   }
   jest.resetModules()

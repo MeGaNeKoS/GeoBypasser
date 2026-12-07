@@ -2,6 +2,7 @@ import { makeProxyHandler, type RouteDecision } from '@utils/proxy'
 import { compileRules } from '@utils/storage'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import type { ProxyListItem } from '@customTypes/proxy'
+import type { Proxy } from 'webextension-polyfill'
 
 const proxy: ProxyListItem = { id: 'p1', type: 'http', host: 'h', port: 80, proxyDNS: true }
 
@@ -20,7 +21,7 @@ function configLimitedTo (pageHostname: string): GeoBypassRuntimeSettings {
 
 async function decisionOf (config: GeoBypassRuntimeSettings, request: object): Promise<RouteDecision> {
   const decisions: RouteDecision[] = []
-  await makeProxyHandler(config, (_requestInfo, decision) => decisions.push(decision))(request as any)
+  await makeProxyHandler(config, (_requestInfo, decision) => decisions.push(decision))(request as Proxy.OnRequestDetailsType)
   return decisions[0]
 }
 

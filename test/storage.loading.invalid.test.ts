@@ -5,6 +5,7 @@ import { isRuleShownInvalid } from '@utils/validity'
 import { DEFAULT_SETTINGS } from '@constant/defaults'
 import { STORAGE_KEYS } from '@constant/storageKeys'
 import { browser } from './setup'
+import type { Proxy } from 'webextension-polyfill'
 
 const legacy: Record<string, unknown> = {
   [STORAGE_KEYS.proxyList]: [{ id: 'p1', type: 'http', host: 'proxy_1.lan', port: 8080, proxyDNS: false }],
@@ -19,7 +20,7 @@ const legacy: Record<string, unknown> = {
 }
 
 function storeFixture (data: Record<string, unknown>) {
-  browser.storage.local.get.mockImplementation(async (keys: any) => {
+  browser.storage.local.get.mockImplementation(async (keys: unknown) => {
     if (typeof keys === 'string') return {}
     return Object.fromEntries(
       (keys as string[]).filter(k => k in data).map(k => [k, data[k]]),
@@ -65,7 +66,7 @@ describe('getConfig test URL', () => {
 
 describe('config written before the validity story', () => {
   beforeEach(() => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in legacy).map(k => [k, legacy[k]]))
     })
@@ -79,7 +80,7 @@ describe('config written before the validity story', () => {
 
   it('still routes the rule whose staticExtensions is not in slash form', async () => {
     const config = await getConfig()
-    const res = await makeProxyHandler(config)({ url: 'https://example.com/a.png', type: 'image' } as any)
+    const res = await makeProxyHandler(config)({ url: 'https://example.com/a.png', type: 'image' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual(expect.arrayContaining([expect.objectContaining({ host: 'proxy_1.lan' })]))
   })
 

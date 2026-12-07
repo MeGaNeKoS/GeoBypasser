@@ -14,7 +14,7 @@ const flush = async () => {
 
 describe('Firefox auth for a proxy with whitespace around its host', () => {
   it('provides the stored credentials when challenged by the trimmed host', async () => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in stored).map(k => [k, stored[k]]))
     })

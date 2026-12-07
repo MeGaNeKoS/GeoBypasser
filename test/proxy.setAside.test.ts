@@ -2,19 +2,21 @@ import { makeDomainProxyHandler, makeProxyHandler } from '@utils/proxy'
 import { compileRules } from '@utils/storage'
 import { browser } from './setup'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
+import type { Proxy } from 'webextension-polyfill'
 
-const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false } as any
-const fallback: ProxyListItem = { id: 'fallback', type: 'http', host: 'fallback.lan', port: 3128, proxyDNS: false } as any
+const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
+const fallback: ProxyListItem = { id: 'fallback', type: 'http', host: 'fallback.lan', port: 3128, proxyDNS: false }
 const setAsideProxy: ProxyListItem = {
   id: 'bad', type: 'http', host: 'a:1; PROXY x:8080', port: 80, proxyDNS: false,
-} as any
+}
 
-const goodRule: ProxyRule = { active: true, name: 'good', match: ['https://example.com/*'], proxyId: 'good' } as any
-const setAsideRule: any = { active: true, name: 'bad', match: ['not a pattern'], proxyId: 'good' }
-const setAsideProxyRule: any = { active: true, name: 'bad proxy', match: ['https://example.org/*'], proxyId: 'bad' }
-const missingProxyRule: any = { active: true, name: 'gone', match: ['https://example.org/*'], proxyId: 'gone' }
+const goodRule: ProxyRule = { active: true, name: 'good', match: ['https://example.com/*'], proxyId: 'good' }
+const setAsideRule: ProxyRule = { active: true, name: 'bad', match: ['not a pattern'], proxyId: 'good' }
+const setAsideProxyRule: ProxyRule = { active: true, name: 'bad proxy', match: ['https://example.org/*'], proxyId: 'bad' }
+const missingProxyRule: ProxyRule = { active: true, name: 'gone', match: ['https://example.org/*'], proxyId: 'gone' }
 
-function config (rules: unknown[], proxyList: ProxyListItem[], defaultProxy?: string): any {
+function config (rules: unknown[], proxyList: ProxyListItem[], defaultProxy?: string): GeoBypassRuntimeSettings {
   return {
     proxyList,
     defaultProxy,
@@ -26,25 +28,25 @@ function config (rules: unknown[], proxyList: ProxyListItem[], defaultProxy?: st
   }
 }
 
-function overrideConfig (perWebsiteOverride: Record<string, unknown>): any {
+function overrideConfig (perWebsiteOverride: Record<string, unknown>): GeoBypassRuntimeSettings {
   return {
     proxyList: [good, fallback],
     defaultProxy: 'fallback',
     fallbackDirect: false,
     testProxyUrl: 'https://www.google.com/',
     rules: [],
-    perWebsiteOverride,
+    perWebsiteOverride: perWebsiteOverride as GeoBypassRuntimeSettings['perWebsiteOverride'],
     keepAliveRules: {},
   }
 }
 
-async function route (cfg: any, url: string) {
-  return makeProxyHandler(cfg)({ url, type: 'main_frame', tabId: -1 } as any)
+async function route (cfg: GeoBypassRuntimeSettings, url: string) {
+  return makeProxyHandler(cfg)({ url, type: 'main_frame', tabId: -1 } as Proxy.OnRequestDetailsType)
 }
 
-async function routeDomain (cfg: any) {
+async function routeDomain (cfg: GeoBypassRuntimeSettings) {
   (browser.tabs.get as jest.Mock).mockResolvedValue({ id: 1, url: 'https://example.com/a' })
-  return makeDomainProxyHandler(cfg, browser.tabs.get)({ url: 'https://example.com/a', type: 'main_frame', tabId: 1 } as any)
+  return makeDomainProxyHandler(cfg, browser.tabs.get)({ url: 'https://example.com/a', type: 'main_frame', tabId: 1 } as Proxy.OnRequestDetailsType)
 }
 
 const urls = ['https://example.com/a', 'https://example.org/b', 'https://other.test/']

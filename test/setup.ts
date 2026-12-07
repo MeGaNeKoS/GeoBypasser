@@ -1,25 +1,29 @@
 import { jest } from '@jest/globals'
 
+type Listener = (...args: unknown[]) => unknown
+
 function createEvent () {
-  const listeners: Array<(...args: unknown[]) => unknown> = []
-  return {
-    addListener: (fn: any) => { listeners.push(fn) },
-    removeListener: (fn: any) => {
-      const i = listeners.indexOf(fn)
-      if (i >= 0) listeners.splice(i, 1)
-    },
-    hasListener: (fn: any) => listeners.includes(fn),
-    _listeners: listeners,
+  const listeners: Listener[] = []
+  const addListener: (fn: Listener, filter?: unknown) => void = fn => { listeners.push(fn) }
+  const removeListener = (fn: Listener) => {
+    const i = listeners.indexOf(fn)
+    if (i >= 0) listeners.splice(i, 1)
   }
+  const hasListener = (fn: Listener) => listeners.includes(fn)
+  return { addListener, removeListener, hasListener, _listeners: listeners }
 }
 
-const browser: any = {
+const onMessage = createEvent()
+
+type ProxySettingDetails = { value: { mode?: string; pacScript?: { data: string } }; levelOfControl?: string }
+
+const browser = {
     proxy: {
       onRequest: createEvent(),
       onError: createEvent(),
       settings: {
-        get: jest.fn(async () => ({ value: {}, levelOfControl: 'controlled_by_this_extension' })),
-        set: jest.fn(async () => {}),
+        get: jest.fn(async (): Promise<ProxySettingDetails> => ({ value: {}, levelOfControl: 'controlled_by_this_extension' })),
+        set: jest.fn<(details: { value: { mode?: string; pacScript: { data: string } } }) => Promise<void>>(async () => {}),
         onChange: createEvent(),
       },
     },
@@ -32,28 +36,28 @@ const browser: any = {
     },
     storage: {
       local: {
-        get: jest.fn(async () => ({})),
-        set: jest.fn(async () => {}),
-        remove: jest.fn(async () => {}),
+        get: jest.fn<(keys?: unknown) => Promise<Record<string, unknown>>>(async () => ({})),
+        set: jest.fn<(items: Record<string, unknown>) => Promise<void>>(async () => {}),
+        remove: jest.fn<(key: string) => Promise<void>>(async () => {}),
       },
       sync: {
-        get: jest.fn(async () => ({})),
-        set: jest.fn(async () => {}),
-        remove: jest.fn(async () => {}),
+        get: jest.fn<(keys?: unknown) => Promise<Record<string, unknown>>>(async () => ({})),
+        set: jest.fn<(items: Record<string, unknown>) => Promise<void>>(async () => {}),
+        remove: jest.fn<(keys?: unknown) => Promise<void>>(async () => {}),
       },
       onChanged: createEvent(),
     },
     tabs: {
-      get: jest.fn(async (id: number) => ({ id, url: '' })),
+      get: jest.fn(async (id: number) => ({ id, url: '' }) as { id: number; url: string; discarded?: boolean }),
       query: jest.fn(async () => []),
       onUpdated: createEvent(),
       onActivated: createEvent(),
       onRemoved: createEvent(),
     },
     runtime: {
-      onMessage: createEvent(),
-      sendMessage: jest.fn(async (msg: any) => {
-        for (const fn of browser.runtime.onMessage._listeners) {
+      onMessage,
+      sendMessage: jest.fn(async (msg: unknown) => {
+        for (const fn of onMessage._listeners) {
           const res = await fn(msg)
           if (res !== undefined) return res
         }
@@ -66,7 +70,7 @@ const browser: any = {
     },
   }
 
-;(global as any).browser = browser
+Object.assign(global, { browser })
 
 jest.mock('webextension-polyfill', () => ({ __esModule: true, default: browser, Proxy: {}, Tabs: {}, WebRequest: {} }))
 

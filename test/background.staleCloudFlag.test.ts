@@ -26,7 +26,7 @@ describe('Firefox background with a stale cloud storage flag', () => {
     await startBackground('firefox')
     const listeners = browser.proxy.onRequest._listeners
     const defaultHandler = listeners[listeners.length - 1]
-    const proxies = await defaultHandler({ url: 'https://example.com/', tabId: 1 })
+    const proxies = await defaultHandler({ url: 'https://example.com/', tabId: 1 }) as object[]
     expect(proxies[0]).toMatchObject({ host: 'local-proxy.lan', port: 8080 })
   })
 })

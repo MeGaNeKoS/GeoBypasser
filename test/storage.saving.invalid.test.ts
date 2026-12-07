@@ -1,6 +1,7 @@
 import { getConfig, StorageWriteError, updateConfig } from '@utils/storage'
 import { STORAGE_KEYS } from '@constant/storageKeys'
 import { browser } from './setup'
+import type { ProxyRule } from '@customTypes/proxy'
 
 const rawRules = [
   { name: 'bad', match: ['not a pattern'], proxyId: 'p1', futureField: { keep: true } },
@@ -17,16 +18,16 @@ const stored: Record<string, unknown> = {
 }
 
 function loadStored (data: Record<string, unknown>) {
-  browser.storage.local.get.mockImplementation(async (keys: any) => {
+  browser.storage.local.get.mockImplementation(async (keys: unknown) => {
     if (typeof keys === 'string') return {}
     return Object.fromEntries((keys as string[]).filter(k => k in data).map(k => [k, data[k]]))
   })
 }
 
 function writtenValue (key: string) {
-  const calls = browser.storage.local.set.mock.calls as any[][]
+  const calls = browser.storage.local.set.mock.calls
   const last = calls[calls.length - 1][0]
-  return last[key]
+  return last[key] as unknown[]
 }
 
 beforeEach(() => {
@@ -60,7 +61,7 @@ describe('a proxy list saved through updateConfig', () => {
   it('writes a changed proxy list with the set aside proxy still in it', async () => {
     loadStored(stored)
     const config = await getConfig()
-    config.proxyList.push({ id: 'p2', type: 'http', host: 'two.lan', port: 3128, proxyDNS: false } as any)
+    config.proxyList.push({ id: 'p2', type: 'http', host: 'two.lan', port: 3128, proxyDNS: false })
     await updateConfig({ proxyList: config.proxyList })
     const added = { id: 'p2', type: 'http', host: 'two.lan', port: 3128, proxyDNS: false }
     expect(writtenValue(STORAGE_KEYS.proxyList)).toEqual([setAsideProxy, added])
@@ -96,7 +97,7 @@ describe('a section of the wrong type that is not saved', () => {
   it('is not written when another section is saved', async () => {
     loadStored({ [STORAGE_KEYS.rules]: 'oops', [STORAGE_KEYS.proxyList]: [] })
     await updateConfig({ perWebsiteOverride: { 'example.com': 'p1' } })
-    const written = (browser.storage.local.set.mock.calls as any[][]).flatMap(call => Object.keys(call[0]))
+    const written = (browser.storage.local.set.mock.calls).flatMap(call => Object.keys(call[0]))
     expect(written).not.toContain(STORAGE_KEYS.rules)
   })
 })
@@ -105,9 +106,9 @@ describe('a section of the wrong type that the user saves', () => {
   it('is replaced when the user saves that section', async () => {
     loadStored({ [STORAGE_KEYS.rules]: 'oops' })
     const config = await getConfig()
-    config.rules.push({ name: 'new', match: ['https://example.net/*'], proxyId: 'p1' } as any)
+    config.rules.push({ name: 'new', match: ['https://example.net/*'], proxyId: 'p1' } as ProxyRule)
     await updateConfig({ rules: config.rules })
-    const last = (browser.storage.local.set.mock.calls as any[][]).slice(-1)[0][0]
+    const last = (browser.storage.local.set.mock.calls).slice(-1)[0][0]
     expect(last[STORAGE_KEYS.rules]).toEqual([{ name: 'new', match: ['https://example.net/*'], proxyId: 'p1' }])
   })
 })

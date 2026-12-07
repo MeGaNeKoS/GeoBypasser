@@ -1,10 +1,12 @@
 import { makeProxyHandler } from '@utils/proxy'
 import { compileRules } from '@utils/storage'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
+import type { Proxy } from 'webextension-polyfill'
 
-const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false } as any
+const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
 
-function configWithBothLists (): any {
+function configWithBothLists (): GeoBypassRuntimeSettings {
   const rule: ProxyRule = {
     active: true,
     name: 'both',
@@ -12,7 +14,7 @@ function configWithBothLists (): any {
     proxyId: 'good',
     bypassResourceTypes: ['image'],
     proxyOnlyResourceTypes: ['image', 'media'],
-  } as any
+  }
   return {
     proxyList: [good],
     defaultProxy: 'good',
@@ -30,7 +32,7 @@ async function routeType (type: string) {
     type,
     tabId: 1,
     documentUrl: 'https://example.com/',
-  } as any)
+  } as Proxy.OnRequestDetailsType)
 }
 
 describe('a rule that stores both resource type lists', () => {

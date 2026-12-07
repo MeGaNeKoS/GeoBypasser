@@ -7,6 +7,8 @@ import {
 import { compileRules } from '@utils/storage'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import type { ProxyListItem } from '@customTypes/proxy'
+import type { ProxyAnswer } from '@utils/proxy'
+import type { Proxy, WebRequest } from 'webextension-polyfill'
 import { browser } from './setup'
 
 const proxies: Record<string, ProxyListItem> = {
@@ -42,14 +44,14 @@ async function runRequest (
   tabId: number,
   tabUrl: string,
   reqUrl: string,
-  type: any = 'script',
+  type: WebRequest.ResourceType = 'script',
   tabMap: Record<number, string> = {},
-): Promise<any> {
+): Promise<ProxyAnswer | undefined> {
   const tabHandler = makeTabProxyHandler(cfg, tabMap)
   const domainHandler = makeDomainProxyHandler(cfg, browser.tabs.get)
   const ruleHandler = makeProxyHandler(cfg)
   const defaultHandler = cfg.defaultProxy ? makeDefaultProxyHandler(cfg) : undefined
-  const info: any = { tabId, url: reqUrl, type }
+  const info = { tabId, url: reqUrl, type } as Proxy.OnRequestDetailsType
 
   let res = await tabHandler(info)
   if (!res) {

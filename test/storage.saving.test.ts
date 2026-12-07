@@ -3,16 +3,16 @@ import { STORAGE_KEYS } from '@constant/storageKeys'
 import { browser } from './setup'
 
 function loadStored (data: Record<string, unknown>) {
-  browser.storage.local.get.mockImplementation(async (keys: any) => {
+  browser.storage.local.get.mockImplementation(async (keys: unknown) => {
     if (typeof keys === 'string') return {}
     return Object.fromEntries((keys as string[]).filter(k => k in data).map(k => [k, data[k]]))
   })
 }
 
 function writtenValue (key: string) {
-  const calls = browser.storage.local.set.mock.calls as any[][]
+  const calls = browser.storage.local.set.mock.calls
   const last = calls[calls.length - 1][0]
-  return last[key]
+  return last[key] as unknown[]
 }
 
 beforeEach(() => {

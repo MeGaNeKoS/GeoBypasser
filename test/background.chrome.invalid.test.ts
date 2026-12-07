@@ -38,8 +38,8 @@ const flush = async () => {
 }
 
 function lastPac () {
-  const calls = (browser.proxy.settings.set as jest.Mock).mock.calls as any[][]
-  return calls[calls.length - 1][0].value.pacScript.data as string
+  const calls = browser.proxy.settings.set.mock.calls
+  return calls[calls.length - 1][0].value.pacScript.data
 }
 
 function lastPacWithoutEscapes () {
@@ -47,7 +47,7 @@ function lastPacWithoutEscapes () {
 }
 
 function lastAuthListener () {
-  const calls = addAuth.mock.calls as any[][]
+  const calls = addAuth.mock.calls
   return calls[calls.length - 1][0] as (details: unknown, respond: (response: unknown) => void) => void
 }
 
@@ -67,8 +67,8 @@ describe('Chrome background with set aside entries', () => {
   beforeAll(resetBackground)
 
   it('keeps a set aside proxy out of the PAC and the auth filter, before and after a live change', async () => {
-    (global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    (global as { chrome?: unknown }).chrome ={ webRequest: { onAuthRequired: { addListener: addAuth } } }
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in setAsideStored).map(k => [k, setAsideStored[k]]))
     })
@@ -100,8 +100,8 @@ describe('Chrome background with wrong-type entries inside sections', () => {
   beforeAll(resetBackground)
 
   it('keeps a proxy of an unknown type out of the PAC and the auth filter, before and after a live change', async () => {
-    (global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    (global as { chrome?: unknown }).chrome ={ webRequest: { onAuthRequired: { addListener: addAuth } } }
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in wrongTypeStored).map(k => [k, wrongTypeStored[k]]))
     })

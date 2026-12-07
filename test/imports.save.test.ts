@@ -12,14 +12,14 @@ jest.mock('@ui/review/reviewSheet', () => ({
 const askReview = askImportReview as unknown as jest.Mock
 
 function loadStored (data: Record<string, unknown>) {
-  browser.storage.local.get.mockImplementation(async (keys: any) => {
+  browser.storage.local.get.mockImplementation(async (keys: unknown) => {
     if (typeof keys === 'string') return {}
     return Object.fromEntries((keys as string[]).filter(k => k in data).map(k => [k, data[k]]))
   })
 }
 
 function lastWrittenRules () {
-  const calls = browser.storage.local.set.mock.calls as any[][]
+  const calls = browser.storage.local.set.mock.calls
   return calls[calls.length - 1][0][STORAGE_KEYS.rules]
 }
 
@@ -89,7 +89,7 @@ describe('an import save', () => {
 
     await importConfigText(JSON.stringify({ rules: [imported] }))
 
-    const calls = browser.storage.local.set.mock.calls as any[][]
+    const calls = browser.storage.local.set.mock.calls
     expect(calls[calls.length - 1][0][STORAGE_KEYS.perWebsiteOverride]).toEqual({ 'news.example': 'p3' })
   })
 })

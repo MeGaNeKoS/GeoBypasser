@@ -52,7 +52,7 @@ describe('Firefox background with set aside entries', () => {
   beforeAll(resetBackground)
 
   it('keeps a set aside proxy out of the request filter, before and after a live change', async () => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in setAsideStored).map(k => [k, setAsideStored[k]]))
     })
@@ -88,7 +88,7 @@ describe('Firefox background with wrong-type entries inside sections', () => {
   })
 
   it('starts, keeps a proxy of an unknown type out of the request filter, and survives a live change carrying the same entries', async () => {
-    browser.storage.local.get.mockImplementation(async (keys: any) => {
+    browser.storage.local.get.mockImplementation(async (keys: unknown) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in wrongTypeStored).map(k => [k, wrongTypeStored[k]]))
     })

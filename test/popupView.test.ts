@@ -13,10 +13,10 @@ import {
   popupUsingLine,
 } from '@utils/popupView'
 import { compileRules } from '@utils/storage'
-import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { ProxyListItem, ProxyRule, ProxyTestResult } from '@customTypes/proxy'
 
-const tokyo: ProxyListItem = { id: 'tokyo', type: 'socks', host: 'tokyo.lan', port: 1080, proxyDNS: true, label: 'Tokyo SOCKS' } as any
-const bare: ProxyListItem = { id: 'bare', type: 'http', host: 'bare.lan', port: 8080, proxyDNS: false } as any
+const tokyo: ProxyListItem = { id: 'tokyo', type: 'socks', host: 'tokyo.lan', port: 1080, proxyDNS: true, label: 'Tokyo SOCKS' }
+const bare: ProxyListItem = { id: 'bare', type: 'http', host: 'bare.lan', port: 8080, proxyDNS: false }
 
 function rule (name: string, extra: Partial<ProxyRule> = {}): ProxyRule {
   return { name, match: [`https://${name}.example/*`], proxyId: 'tokyo', ...extra } as ProxyRule
@@ -135,7 +135,7 @@ describe('popup copy for control, tests, and Chrome', () => {
   })
 
   it('names the proxy a successful test connected through', () => {
-    expect(popupTestResultLine({ success: true, proxy: '203.0.113.7:1080' } as any)).toBe('Connected through 203.0.113.7:1080')
+    expect(popupTestResultLine({ success: true, proxy: '203.0.113.7:1080' } as ProxyTestResult)).toBe('Connected through 203.0.113.7:1080')
   })
 
   it('names the domain in the Chrome site note', () => {

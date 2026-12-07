@@ -4,13 +4,15 @@ import { makeProxyHandler } from '@utils/proxy'
 import { popupRules, ruleRows } from '@utils/pageView'
 import { compileRules } from '@utils/storage'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
+import type { Proxy } from 'webextension-polyfill'
 
-const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false } as any
-const fallback: ProxyListItem = { id: 'fallback', type: 'http', host: 'fallback.lan', port: 8081, proxyDNS: false } as any
+const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
+const fallback: ProxyListItem = { id: 'fallback', type: 'http', host: 'fallback.lan', port: 8081, proxyDNS: false }
 
-const ruleWithoutActive: any = { name: 'no flag', match: ['https://example.com/*'], proxyId: 'good' }
+const ruleWithoutActive = { name: 'no flag', match: ['https://example.com/*'], proxyId: 'good' } as ProxyRule
 
-function config (rules: unknown[]): any {
+function config (rules: unknown[]): GeoBypassRuntimeSettings {
   return {
     proxyList: [good, fallback],
     defaultProxy: 'fallback',
@@ -31,7 +33,7 @@ describe('a rule without an active field is active', () => {
 
   it('the Firefox handler routes a matching request to its proxy', async () => {
     const handler = makeProxyHandler(config([ruleWithoutActive]))
-    const res = await handler({ url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as any)
+    const res = await handler({ url: 'https://example.com/a', type: 'main_frame', tabId: -1 } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([expect.objectContaining({ host: 'good.lan' })])
   })
 

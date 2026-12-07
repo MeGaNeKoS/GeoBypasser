@@ -9,6 +9,7 @@ import { compileRules } from '@utils/storage'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import { browser } from './setup'
 import type { ProxyListItem } from '@customTypes/proxy'
+import type { Proxy } from 'webextension-polyfill'
 import { DIRECT_PROXY_ID } from '@constant/proxy'
 import * as genericModule from '@utils/generic'
 
@@ -32,7 +33,7 @@ function baseConfig (): GeoBypassRuntimeSettings {
 describe('makeTabProxyHandler', () => {
   it('maps by tab id and appends direct', async () => {
     const handler = makeTabProxyHandler(baseConfig(), { 1: 'p1' })
-    const res = await handler({ tabId: 1, url: 'https://x', type: 'script' } as any)
+    const res = await handler({ tabId: 1, url: 'https://x', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual({ proxyInfo: [{ ...proxy, proxyDNS: false }, { type: 'direct' }], proxyId: 'p1' })
   })
 })
@@ -42,7 +43,7 @@ describe('makeDomainProxyHandler', () => {
     const cfg = baseConfig()
     cfg.perWebsiteOverride = { 'example.com': 'p1' }
     browser.tabs.get.mockResolvedValue({ id: 1, url: 'https://example.com/path' })
-    const res = await makeDomainProxyHandler(cfg, browser.tabs.get)({ tabId: 1 } as any)
+    const res = await makeDomainProxyHandler(cfg, browser.tabs.get)({ tabId: 1 } as Proxy.OnRequestDetailsType)
     expect(res).toEqual({ proxyInfo: [{ ...proxy, proxyDNS: false }, { type: 'direct' }], proxyId: 'p1' })
   })
 
@@ -51,7 +52,7 @@ describe('makeDomainProxyHandler', () => {
     cfg.perWebsiteOverride = { 'example.com': 'missing' }
     browser.tabs.get.mockResolvedValue({ id: 1, url: 'https://example.com' })
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    await makeDomainProxyHandler(cfg, browser.tabs.get)({ tabId: 1 } as any)
+    await makeDomainProxyHandler(cfg, browser.tabs.get)({ tabId: 1 } as Proxy.OnRequestDetailsType)
     expect(warn).toHaveBeenCalled()
     warn.mockRestore()
   })
@@ -75,22 +76,22 @@ describe('makeProxyHandler', () => {
   const handler = makeProxyHandler(cfg)
 
   it('uses force proxy patterns', async () => {
-    const res = await handler({ url: 'https://force/1', type: 'script' } as any)
+    const res = await handler({ url: 'https://force/1', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([{ ...proxy, proxyDNS: false }, { type: 'direct' }])
   })
 
   it('bypasses via url pattern', async () => {
-    const res = await handler({ url: 'https://bypass/1', type: 'script' } as any)
+    const res = await handler({ url: 'https://bypass/1', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([{ type: 'direct' }])
   })
 
   it('bypasses via request type', async () => {
-    const res = await handler({ url: 'https://x/1', type: 'image' } as any)
+    const res = await handler({ url: 'https://x/1', type: 'image' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([{ type: 'direct' }])
   })
 
   it('bypasses via static extension', async () => {
-    const res = await handler({ url: 'https://x/1.jpg', type: 'script' } as any)
+    const res = await handler({ url: 'https://x/1.jpg', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([{ type: 'direct' }])
   })
 
@@ -99,7 +100,7 @@ describe('makeProxyHandler', () => {
     cfg2.rules = compileRules([
       { active: true, name: 'd', match: ['<all_urls>'], proxyId: DIRECT_PROXY_ID },
     ])
-    const res = await makeProxyHandler(cfg2)({ url: 'https://x', type: 'script' } as any)
+    const res = await makeProxyHandler(cfg2)({ url: 'https://x', type: 'script' } as Proxy.OnRequestDetailsType)
     expect(res).toEqual([{ type: 'direct' }])
   })
 })
@@ -121,7 +122,7 @@ describe('makeDefaultProxyHandler', () => {
 
 describe('testProxyConfigQueued', () => {
   it('processes queued tests sequentially', async () => {
-    const fetchSpy = jest.spyOn(genericModule, 'fetchWithTimeout').mockResolvedValue({ ok: true } as any)
+    const fetchSpy = jest.spyOn(genericModule, 'fetchWithTimeout').mockResolvedValue({ ok: true } as Response)
     const results: string[] = []
     await testProxyConfigQueued(proxy, 'https://t', () => { results.push('1') })
     await testProxyConfigQueued(proxy, 'https://t', () => { results.push('2') })

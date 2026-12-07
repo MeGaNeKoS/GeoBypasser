@@ -1,17 +1,18 @@
 import { generatePacScript } from '@utils/pac'
 import { compileRules } from '@utils/storage'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
+import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 
-const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false } as any
+const good: ProxyListItem = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
 const setAsideHost: ProxyListItem = {
   id: 'bad', type: 'http', host: 'a:1; PROXY x:8080', port: 80, proxyDNS: false,
-} as any
+}
 
-const goodRule: ProxyRule = { active: true, name: 'good', match: ['https://example.com/*'], proxyId: 'good' } as any
-const setAsideRule: any = { active: true, name: 'bad', match: ['not a pattern'], proxyId: 'good' }
-const setAsideProxyRule: any = { active: true, name: 'bad proxy', match: ['https://example.org/*'], proxyId: 'bad' }
+const goodRule: ProxyRule = { active: true, name: 'good', match: ['https://example.com/*'], proxyId: 'good' }
+const setAsideRule: ProxyRule = { active: true, name: 'bad', match: ['not a pattern'], proxyId: 'good' }
+const setAsideProxyRule: ProxyRule = { active: true, name: 'bad proxy', match: ['https://example.org/*'], proxyId: 'bad' }
 
-function config (rules: unknown[], proxyList: ProxyListItem[]): any {
+function config (rules: unknown[], proxyList: ProxyListItem[]): GeoBypassRuntimeSettings {
   return {
     proxyList,
     defaultProxy: 'good',
@@ -23,14 +24,14 @@ function config (rules: unknown[], proxyList: ProxyListItem[]): any {
   }
 }
 
-function overrideConfig (perWebsiteOverride: Record<string, unknown>): any {
+function overrideConfig (perWebsiteOverride: Record<string, unknown>): GeoBypassRuntimeSettings {
   return {
     proxyList: [good],
     defaultProxy: 'good',
     fallbackDirect: false,
     testProxyUrl: 'https://www.google.com/',
     rules: compileRules([]),
-    perWebsiteOverride,
+    perWebsiteOverride: perWebsiteOverride as GeoBypassRuntimeSettings['perWebsiteOverride'],
     keepAliveRules: {},
   }
 }
