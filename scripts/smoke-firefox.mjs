@@ -1,3 +1,4 @@
+/* global browser, Components, Services, WebExtensionPolicy */
 import { spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'

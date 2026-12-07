@@ -9,12 +9,6 @@ export default [
   { files: ['**/*.{js,mjs,cjs,ts}'] },
   { languageOptions: { globals: globals.browser } },
   { files: ['scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
-  {
-    files: ['scripts/smoke-firefox.mjs'],
-    languageOptions: {
-      globals: { browser: 'readonly', Components: 'readonly', Services: 'readonly', WebExtensionPolicy: 'readonly' },
-    },
-  },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   {
