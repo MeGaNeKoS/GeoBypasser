@@ -122,7 +122,7 @@ export function makeDomainProxyHandler (config: GeoBypassRuntimeSettings, lookup
   }
 }
 
-export type ProxyAnswer = Array<{ type: string; host?: string; port?: number }>
+export type ProxyAnswer = Array<{ type: string; host?: string; port?: number; id?: string }>
 
 export type ProxyDecision = {
   proxyInfo: ProxyAnswer;
@@ -279,10 +279,20 @@ export function authCredentialsFor (
   return { username: proxy.username || '', password: proxy.password || '' }
 }
 
+type TestProxyInfo = {
+  type: ProxyListItem['type'];
+  host: string;
+  port: number;
+  username?: string;
+  password?: string;
+  proxyDNS: boolean;
+  failoverTimeout?: number;
+}
+
 async function testProxyConfig (
   proxy: ProxyListItem, testUrl: string, sendResult: (result: ProxyTestResult) => void) {
   let restore: (() => Promise<void>) | null = null
-  let testProxyHandler: ((requestInfo: Proxy.OnRequestDetailsType) => any) | null = null
+  let testProxyHandler: ((requestInfo: Proxy.OnRequestDetailsType) => TestProxyInfo) | null = null
   const errorCode = listenForErrorCode(testUrl)
 
   if (!supportsProxyOnRequest) {

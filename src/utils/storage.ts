@@ -42,7 +42,14 @@ export function compileRules (rules: unknown[] = []): RuntimeProxyRule[] {
   })
 }
 
-export function sanitizeSection (key: string, value: unknown): any {
+export function sanitizeSection (key: typeof STORAGE_KEYS.proxyList, value: unknown): GeoBypassRuntimeSettings['proxyList']
+export function sanitizeSection (key: typeof STORAGE_KEYS.defaultProxy, value: unknown): GeoBypassRuntimeSettings['defaultProxy']
+export function sanitizeSection (key: typeof STORAGE_KEYS.fallbackDirect, value: unknown): GeoBypassRuntimeSettings['fallbackDirect']
+export function sanitizeSection (key: typeof STORAGE_KEYS.testProxyUrl, value: unknown): GeoBypassRuntimeSettings['testProxyUrl']
+export function sanitizeSection (key: typeof STORAGE_KEYS.rules, value: unknown): GeoBypassRuntimeSettings['rules']
+export function sanitizeSection (key: typeof STORAGE_KEYS.keepAliveRules, value: unknown): GeoBypassRuntimeSettings['keepAliveRules']
+export function sanitizeSection (key: typeof STORAGE_KEYS.perWebsiteOverride, value: unknown): GeoBypassRuntimeSettings['perWebsiteOverride']
+export function sanitizeSection (key: string, value: unknown): unknown {
   switch (key) {
     case STORAGE_KEYS.proxyList:
       return Array.isArray(value) ? value : []

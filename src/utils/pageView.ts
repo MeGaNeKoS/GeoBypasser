@@ -12,7 +12,7 @@ import {
   staticExtensionsIgnoredNote,
 } from '@utils/setAsideReasons'
 
-type Entry = Record<string, any>
+type Entry = Record<string, unknown>
 
 const MISSING_TEXT = '(missing)'
 const NO_LABEL_TEXT = '(no label)'
