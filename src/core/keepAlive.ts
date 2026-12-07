@@ -20,6 +20,7 @@ export type KeepAlivePorts = {
   listTabs: () => Promise<KeepAliveTab[]>;
   getTab: (tabId: number) => Promise<KeepAliveTab>;
   checkProxy: (proxy: ProxyListItem, testUrl: string, sendResult: (result: ProxyTestResult) => void) => void;
+  isOnline: () => boolean;
   notifications: ProxyNotifications;
 }
 
@@ -266,6 +267,11 @@ export function maybeUpdateProxyKeepAlive (proxy: ProxyListItem, state: KeepAliv
 }
 
 export function keepAliveProxyStatus (proxy: ProxyListItem, state: KeepAliveState, ports: KeepAlivePorts) {
+  if (!ports.isOnline()) {
+    if (hasActiveTabs(state)) scheduleNextCheck(proxy, state, KEEP_ALIVE_HEALTHY_INTERVAL_MS, ports)
+    else stopKeepAlive(state)
+    return
+  }
   ports.checkProxy(proxy, state.testUrl, (result) => {
     logCheck(proxy, result)
     const notice = applyCheckResult(state, result.success)

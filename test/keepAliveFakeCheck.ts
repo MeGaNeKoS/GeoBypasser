@@ -4,7 +4,7 @@ export function withFakeProxyCheck () {
   return {
     ...actual,
     fakeProxyCheck,
-    firefoxKeepAlivePorts: () => ({ ...actual.firefoxKeepAlivePorts(), checkProxy: fakeProxyCheck }),
+    firefoxKeepAlivePorts: () => ({ ...actual.firefoxKeepAlivePorts(), checkProxy: fakeProxyCheck, isOnline: () => true }),
   }
 }
 

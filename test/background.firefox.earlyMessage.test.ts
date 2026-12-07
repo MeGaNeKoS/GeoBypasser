@@ -30,6 +30,7 @@ function firefoxPortsWithDeferredTabMap () {
       listTabs: async () => [],
       getTab: async () => { throw new Error('no tab is tracked') },
       checkProxy: () => {},
+      isOnline: () => true,
       notifications: { show: () => {}, clear: () => {} },
     },
     setKeepAliveListeners: () => {},

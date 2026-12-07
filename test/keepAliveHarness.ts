@@ -6,7 +6,7 @@ import { maybeUpdateProxyKeepAlive as updateKeepAlive } from '@core/keepAlive'
 
 export const KEEP_ALIVE_TEST_URL = 'https://t/'
 
-const keepAlivePorts = firefoxKeepAlivePorts()
+const keepAlivePorts = { ...firefoxKeepAlivePorts(), isOnline: () => true }
 
 export function maybeUpdateProxyKeepAlive (proxy: ProxyListItem, state: KeepAliveState) {
   updateKeepAlive(proxy, state, keepAlivePorts)

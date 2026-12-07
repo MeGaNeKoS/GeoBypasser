@@ -104,6 +104,7 @@ export function firefoxKeepAlivePorts (): KeepAlivePorts {
     listTabs: () => browser.tabs.query({}),
     getTab: tabId => browser.tabs.get(tabId),
     checkProxy: testProxyConfigQueued,
+    isOnline: () => navigator.onLine,
     notifications: {
       show: (id, title, message) => {
         browser.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon128.png', title, message })
