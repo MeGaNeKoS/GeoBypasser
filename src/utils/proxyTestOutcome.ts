@@ -13,6 +13,13 @@ export type ProxyTestPanel =
 
 const NO_RESPONSE_REASON = 'no response through this proxy.'
 const TIMEOUT_ERROR_NAME = 'AbortError'
+const REFUSED_REASON = 'the proxy refused the connection: the address is not allowed or the login is wrong.'
+const UNREACHABLE_REASON = 'the proxy could not be reached.'
+
+const REASON_BY_ERROR_CODE: Record<string, string> = {
+  NS_ERROR_PROXY_FORBIDDEN: REFUSED_REASON,
+  NS_ERROR_PROXY_CONNECTION_REFUSED: UNREACHABLE_REASON,
+}
 
 export function proxyTestPanelOf (outcome: ProxyTestOutcome): ProxyTestPanel {
   if (outcome.state === 'idle') return { kind: 'idle' }
@@ -23,7 +30,7 @@ export function proxyTestPanelOf (outcome: ProxyTestOutcome): ProxyTestPanel {
     : { kind: 'failed', reason: result.error }
 }
 
-export function testFailureReason (thrown: unknown): string {
+export function testFailureReason (thrown: unknown, errorCode?: string): string {
   if (thrown instanceof Error && thrown.name === TIMEOUT_ERROR_NAME) return thrown.message
-  return NO_RESPONSE_REASON
+  return (errorCode !== undefined && REASON_BY_ERROR_CODE[errorCode]) || NO_RESPONSE_REASON
 }

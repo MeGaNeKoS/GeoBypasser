@@ -24,6 +24,23 @@ type ProxyTestJob = {
 }
 const proxyTestQueues = new Map<string, Array<ProxyTestJob>>()
 const proxyTestRunning = new Set<string>()
+const ERROR_CODE_WAIT_MS = 1000
+
+function listenForErrorCode (testUrl: string) {
+  let reportCode: (code: string) => void = () => {}
+  const code = new Promise<string>(resolve => { reportCode = resolve })
+  const listener = (details: WebRequest.OnErrorOccurredDetailsType) => reportCode(details.error)
+  browser.webRequest.onErrorOccurred.addListener(listener, { urls: [testUrl] })
+  return { code, stop: () => browser.webRequest.onErrorOccurred.removeListener(listener) }
+}
+
+function valueWithin<T> (value: Promise<T>, limitMs: number): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<undefined>(done => {
+    timer = setTimeout(() => done(undefined), limitMs)
+  })
+  return Promise.race([value, limit]).finally(() => clearTimeout(timer))
+}
 
 function getProxyById (proxyList: ProxyListItem[], id: string | undefined) {
   return usableProxies(proxyList).find(proxy => proxy.id === id) || null
@@ -266,6 +283,7 @@ async function testProxyConfig (
   proxy: ProxyListItem, testUrl: string, sendResult: (result: ProxyTestResult) => void) {
   let restore: (() => Promise<void>) | null = null
   let testProxyHandler: ((requestInfo: Proxy.OnRequestDetailsType) => any) | null = null
+  const errorCode = listenForErrorCode(testUrl)
 
   if (!supportsProxyOnRequest) {
     restore = await addTestURLToPac(testUrl, pacRouteFor(proxy))
@@ -298,8 +316,10 @@ async function testProxyConfig (
     sendResult({ ...result, proxy: `${proxy.host}:${proxy.port}` } as ProxyTestResult)
   } catch (err) {
     console.log(err)
-    sendResult({ success: false, error: testFailureReason(err), proxy: `${proxy.host}:${proxy.port}` })
+    const code = await valueWithin(errorCode.code, ERROR_CODE_WAIT_MS)
+    sendResult({ success: false, error: testFailureReason(err, code), proxy: `${proxy.host}:${proxy.port}` })
   } finally {
+    errorCode.stop()
     if (restore) await restore()
   }
 }
