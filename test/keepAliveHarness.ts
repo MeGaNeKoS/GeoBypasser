@@ -30,7 +30,7 @@ export function keepAliveState (): KeepAliveState {
 
 export function answerChecksBy (outcomesByProxyId: Record<string, boolean[]>) {
   const checksAnswered: Record<string, number> = {}
-  ;(testProxyConfigQueued as unknown as jest.Mock).mockImplementation((proxy: ProxyListItem, _testUrl: string, sendResult: Function) => {
+  ;(testProxyConfigQueued as unknown as jest.Mock).mockImplementation((proxy: ProxyListItem, _testUrl: string, sendResult: (result: unknown) => void) => {
     const outcomes = outcomesByProxyId[proxy.id]
     const index = checksAnswered[proxy.id] ?? 0
     checksAnswered[proxy.id] = index + 1

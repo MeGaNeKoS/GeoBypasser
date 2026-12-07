@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals'
 
 function createEvent () {
-  const listeners: Function[] = []
+  const listeners: Array<(...args: unknown[]) => unknown> = []
   return {
     addListener: (fn: any) => { listeners.push(fn) },
     removeListener: (fn: any) => {
