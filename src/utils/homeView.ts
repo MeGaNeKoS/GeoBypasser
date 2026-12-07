@@ -10,80 +10,80 @@ export type HomeBrowser = 'firefox' | 'chrome'
 export type HomeBadge = 'firefox' | 'limited' | 'unavailable'
 
 export type HomeSettings = SetAsideSource & {
-  defaultProxy?: unknown
-  fallbackDirect?: unknown
+  defaultProxy?: unknown;
+  fallbackDirect?: unknown;
 }
 
 export type HomeInput = {
-  settings: HomeSettings
-  tabProxyMap: Record<number, unknown>
-  browser: HomeBrowser
-  control?: ProxyControlState
+  settings: HomeSettings;
+  tabProxyMap: Record<number, unknown>;
+  browser: HomeBrowser;
+  control?: ProxyControlState;
 }
 
 export type HomeStatus = {
-  tone: 'ok' | 'info'
-  sentence: string
+  tone: 'ok' | 'info';
+  sentence: string;
 }
 
 export type SetAsideLink = {
-  label: string
-  section?: string
+  label: string;
+  section?: string;
 }
 
 export type SetAsideSummary = {
-  total: number
-  sentence: string
-  links: SetAsideLink[]
+  total: number;
+  sentence: string;
+  links: SetAsideLink[];
 }
 
 export type RouteRow = {
-  label: string
-  section?: string
-  value?: string
-  note?: string
-  fixNote?: string
-  badge?: HomeBadge
+  label: string;
+  section?: string;
+  value?: string;
+  note?: string;
+  fixNote?: string;
+  badge?: HomeBadge;
 }
 
 export type ProxiesSummary = {
-  count: number
-  fixNote?: string
-  keepAliveRules: number
-  keepAliveBadge?: HomeBadge
-  notifyIfDown: number
+  count: number;
+  fixNote?: string;
+  keepAliveRules: number;
+  keepAliveBadge?: HomeBadge;
+  notifyIfDown: number;
 }
 
 export type GetStartedState = {
-  proxyAdded: boolean
-  choiceMade: boolean
+  proxyAdded: boolean;
+  choiceMade: boolean;
 }
 
 export type HomeView = {
-  case: HomeCase
-  status: HomeStatus | null
-  setAside: SetAsideSummary
-  routes: RouteRow[]
-  failureNote: string
-  proxies: ProxiesSummary
-  getStarted: GetStartedState
-  sitesShown: boolean
+  case: HomeCase;
+  status: HomeStatus | null;
+  setAside: SetAsideSummary;
+  routes: RouteRow[];
+  failureNote: string;
+  proxies: ProxiesSummary;
+  getStarted: GetStartedState;
+  sitesShown: boolean;
 }
 
 type HomeFacts = {
-  proxies: ProxyListItem[]
-  activeRules: number
-  routingRules: number
-  offRules: number
-  sites: number
-  routingSites: number
-  keepAliveRules: number
-  notifyIfDown: number
-  tabsWithProxy: number
-  defaultProxy?: ProxyListItem
-  defaultProxyStored: boolean
-  setAside: SetAsideCounts
-  notInEffect: boolean
+  proxies: ProxyListItem[];
+  activeRules: number;
+  routingRules: number;
+  offRules: number;
+  sites: number;
+  routingSites: number;
+  keepAliveRules: number;
+  notifyIfDown: number;
+  tabsWithProxy: number;
+  defaultProxy?: ProxyListItem;
+  defaultProxyStored: boolean;
+  setAside: SetAsideCounts;
+  notInEffect: boolean;
 }
 
 const NOT_IN_EFFECT_SENTENCE = 'Your settings are saved but not in effect.'
@@ -93,10 +93,10 @@ const CONNECTS_DIRECTLY_NOTE = 'If a proxy fails: connect directly'
 const REQUEST_FAILS_NOTE = 'If a proxy fails: the request fails'
 
 const SET_ASIDE_KINDS: readonly {
-  countOf: (counts: SetAsideCounts) => number
-  singular: string
-  plural: string
-  section: string
+  countOf: (counts: SetAsideCounts) => number;
+  singular: string;
+  plural: string;
+  section: string;
 }[] = [
   { countOf: counts => counts.proxies, singular: 'proxy', plural: 'proxies', section: 'proxies' },
   { countOf: counts => counts.rules, singular: 'rule', plural: 'rules', section: 'rules' },

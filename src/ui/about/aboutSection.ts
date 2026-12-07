@@ -16,10 +16,10 @@ const CHROME_SITE_SCOPE = 'On Chrome this covers requests to the site and its su
 type AboutLink = { label: string; href: string }
 
 type PriorityTier = {
-  name: string
-  description: string
-  badge?: BadgeKind
-  chromeNote?: string
+  name: string;
+  description: string;
+  badge?: BadgeKind;
+  chromeNote?: string;
 }
 
 const ABOUT_LINKS: AboutLink[] = [

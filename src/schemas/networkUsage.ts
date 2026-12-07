@@ -7,7 +7,7 @@ type WirePathNode = {
   sent: number;
   received: number;
   children: Pairs<WirePathNode>;
-};
+}
 
 type WireHostUsage = Omit<HostUsage, 'types' | 'statuses' | 'failures' | 'routes' | 'paths'> & {
   types: Pairs<number>;
@@ -15,7 +15,7 @@ type WireHostUsage = Omit<HostUsage, 'types' | 'statuses' | 'failures' | 'routes
   failures: Pairs<number>;
   routes: Pairs<RouteTally>;
   paths: Pairs<WirePathNode>;
-};
+}
 
 export type WireNetworkUsage = Pairs<Pairs<Pairs<WireHostUsage>>>;
 

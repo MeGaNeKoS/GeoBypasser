@@ -12,10 +12,10 @@ export type PopupScopeOption = { scope: PopupScope; enabled: boolean }
 export type RuleFilter = 'active' | 'inactive'
 
 export type PopupRuleSummary = {
-  total: number
-  needsFixing: number
-  active: number
-  inactive: number
+  total: number;
+  needsFixing: number;
+  active: number;
+  inactive: number;
 }
 
 export function defaultPopupScope (supportsPerTabProxy: boolean): PopupScope {
@@ -34,11 +34,11 @@ export function canTestFromPopup (supportsPerTabProxy: boolean): boolean {
 }
 
 type PopupUsingInput = {
-  scope: PopupScope
-  tabProxyId: string | undefined
-  siteProxyId: string | undefined
-  proxyList: unknown
-  notInEffect: boolean
+  scope: PopupScope;
+  tabProxyId: string | undefined;
+  siteProxyId: string | undefined;
+  proxyList: unknown;
+  notInEffect: boolean;
 }
 
 export function popupUsingLine (input: PopupUsingInput): string {

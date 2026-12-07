@@ -7,9 +7,9 @@ export type LogSelection = {
   page: string;
   hosts: string[];
   types: { host: string; type: string }[];
-};
+}
 
-export type SkipRule = { index: number; name: string };
+export type SkipRule = { index: number; name: string }
 
 export function skippableRuleOf (row: RequestLogRow, rules: ProxyRule[]): SkipRule | undefined {
   for (const line of row.routes) {

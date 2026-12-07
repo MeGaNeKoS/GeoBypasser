@@ -1,7 +1,7 @@
 import { StorageWriteError } from '@utils/storage'
 
 interface UnhandledRejectionTarget {
-  addEventListener: (type: 'unhandledrejection', listener: (event: PromiseRejectionEvent) => void) => void
+  addEventListener: (type: 'unhandledrejection', listener: (event: PromiseRejectionEvent) => void) => void;
 }
 
 export function alertUnsavedChanges (target: UnhandledRejectionTarget, show: (message: string) => void): void {

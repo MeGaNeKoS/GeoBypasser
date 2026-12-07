@@ -8,9 +8,9 @@ export type ControlNotice =
 export type NotInEffectState = Extract<ProxyControlState, 'overridden' | 'unavailable'>
 
 export type ControlWarningCopy = {
-  title: string
-  body: string
-  actionLabel?: string
+  title: string;
+  body: string;
+  actionLabel?: string;
 }
 
 const IN_EFFECT_STATES: readonly ProxyControlState[] = ['active', 'available']

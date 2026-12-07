@@ -29,7 +29,6 @@ function safeCompile (pattern: string[] | string, options?: Partial<MatchPattern
   }
 }
 
-
 export function compileRules (rules: unknown[] = []): RuntimeProxyRule[] {
   return rules.map(rule => {
     if (!isValidRule(rule)) return rule as RuntimeProxyRule

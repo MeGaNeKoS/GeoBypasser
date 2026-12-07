@@ -12,14 +12,14 @@ export type RouteReason = 'site' | 'rule' | 'bypass' | 'staticExtension' | 'defa
 export type RuleRef = {
   index: number;
   name: string;
-};
+}
 
 export type ExpectedRoute = {
   route: string;
   reason: RouteReason;
   rule?: RuleRef;
   proxyId?: string;
-};
+}
 
 const HTTPS_SCHEME = 'https:'
 const HTTP_PREFIX = 'http://'

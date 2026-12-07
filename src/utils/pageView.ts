@@ -159,17 +159,17 @@ export function popupRules (list: unknown, showActive: boolean): ProxyRule[] {
 }
 
 export type SetAsideSource = {
-  proxyList?: unknown
-  rules?: unknown
-  perWebsiteOverride?: unknown
-  keepAliveRules?: unknown
+  proxyList?: unknown;
+  rules?: unknown;
+  perWebsiteOverride?: unknown;
+  keepAliveRules?: unknown;
 }
 
 export type SetAsideCounts = {
-  proxies: number
-  rules: number
-  sites: number
-  keepAlive: number
+  proxies: number;
+  rules: number;
+  sites: number;
+  keepAlive: number;
 }
 
 export function setAsideCounts (source: SetAsideSource): SetAsideCounts {
@@ -184,10 +184,10 @@ export function setAsideCounts (source: SetAsideSource): SetAsideCounts {
 export type NavCount = { count: number; needsFixing: number }
 
 export type NavCounts = {
-  proxies: NavCount
-  rules: NavCount
-  sites: NavCount
-  keepAlive: NavCount
+  proxies: NavCount;
+  rules: NavCount;
+  sites: NavCount;
+  keepAlive: NavCount;
 }
 
 export function navCounts (source: SetAsideSource): NavCounts {

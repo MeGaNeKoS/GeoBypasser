@@ -3,14 +3,14 @@ export const BLOCKED_REASON_FOCUS_KEY = 'test-blocked-reason'
 const TEST_BUTTON_KEYS: readonly string[] = ['test-saved', 'test-custom']
 
 export type TestRenderFocus = {
-  focusKey: string | undefined
-  returnKey: string | undefined
+  focusKey: string | undefined;
+  returnKey: string | undefined;
 }
 
 export type TestRenderFocusInput = {
-  focusedKey: string | undefined
-  testable: boolean
-  returnKey: string | undefined
+  focusedKey: string | undefined;
+  testable: boolean;
+  returnKey: string | undefined;
 }
 
 export function testRenderFocus ({ focusedKey, testable, returnKey }: TestRenderFocusInput): TestRenderFocus {

@@ -8,7 +8,7 @@ export type PageHostDetails = {
   type: string;
   documentUrl?: string;
   initiator?: string;
-};
+}
 
 export function registerTopLevelPageTracking (monitor: NetworkMonitor) {
   browser.webRequest.onBeforeRequest.addListener(

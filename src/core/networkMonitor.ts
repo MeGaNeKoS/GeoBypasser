@@ -3,11 +3,11 @@ import { addRequestToTab, emptyTabUsage, FAILED_BEFORE_ROUTE, UNKNOWN_ROUTE, typ
 import { DIRECT_ROUTE } from '@utils/pacRoute'
 import { networkUsageToWire } from '@schemas/networkUsage'
 
-export type RequestOutcome = Omit<RequestObservation, 'route'> & { observedRoute?: string; expectedRoute?: RecordedRoute; failedBeforeRoute?: boolean };
+export type RequestOutcome = Omit<RequestObservation, 'route'> & { observedRoute?: string; expectedRoute?: RecordedRoute; failedBeforeRoute?: boolean }
 
-const NO_LISTENER_ROUTE: RecordedRoute = { reason: 'default', route: DIRECT_ROUTE, expected: false };
+const NO_LISTENER_ROUTE: RecordedRoute = { reason: 'default', route: DIRECT_ROUTE, expected: false }
 
-type RouteCandidate = { precedence: number; route: RecordedRoute };
+type RouteCandidate = { precedence: number; route: RecordedRoute }
 
 export type RouteForRequest = (requestUrl: string) => Promise<RecordedRoute>;
 
@@ -105,7 +105,7 @@ function settleRoute (candidates: RouteCandidate[], observedRoute: string | unde
 }
 
 function routeOfRequest (error: string | undefined, settled: RecordedRoute): RecordedRoute {
-  return error !== undefined && settled === UNKNOWN_ROUTE ? FAILED_BEFORE_ROUTE : settled;
+  return error !== undefined && settled === UNKNOWN_ROUTE ? FAILED_BEFORE_ROUTE : settled
 }
 
 function inferredRoute (route: RecordedRoute): RecordedRoute {

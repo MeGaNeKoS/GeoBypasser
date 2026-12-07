@@ -1,7 +1,7 @@
 export type ReadinessGate<T> = {
   whenReady: <R>(use: (value: T) => R) => Promise<R>;
   current: () => T | undefined;
-};
+}
 
 export function createReadinessGate<T> (load: () => Promise<T>): ReadinessGate<T> {
   let loadedValue: T | undefined

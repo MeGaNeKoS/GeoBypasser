@@ -26,13 +26,13 @@ export type ChromeBackgroundPorts = {
   broadcastNetworkMonitoring: (tabId: number, monitored: boolean) => void;
   broadcastNetworkUsageChanged: () => void;
   onTabRemoved: (listener: (tabId: number) => void) => void;
-};
+}
 
 type ChromeContext = {
   state: ConfigState;
   pac: ReturnType<typeof createPacRouting>;
   proxyControl: ReturnType<typeof createProxyControl>;
-};
+}
 
 export function startChromeBackground (ports: ChromeBackgroundPorts) {
   const pac = createPacRouting({ setPacScript: ports.setPacScript })

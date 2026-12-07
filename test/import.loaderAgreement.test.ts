@@ -4,10 +4,10 @@ import { usableKeepAliveRules, usableOverrides, usableProxies, usableRules } fro
 type Kind = 'rule' | 'proxy' | 'override' | 'keepAlive'
 
 interface Entry {
-  name: string
-  kind: Kind
-  value: unknown
-  loaded: boolean
+  name: string;
+  kind: Kind;
+  value: unknown;
+  loaded: boolean;
 }
 
 const SECTIONS: Record<Kind, { imports: (value: any) => boolean; loads: (value: any) => boolean }> = {

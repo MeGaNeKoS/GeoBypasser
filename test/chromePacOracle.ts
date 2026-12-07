@@ -14,10 +14,10 @@ const proxyList = [
 ] as ProxyListItem[]
 
 type SettingsParts = {
-  rules?: ProxyRule[]
-  overrides?: Record<string, string>
-  defaultProxy?: string | null
-  fallbackDirect?: boolean
+  rules?: ProxyRule[];
+  overrides?: Record<string, string>;
+  defaultProxy?: string | null;
+  fallbackDirect?: boolean;
 }
 
 export function settingsFor (parts: SettingsParts = {}): GeoBypassRuntimeSettings {

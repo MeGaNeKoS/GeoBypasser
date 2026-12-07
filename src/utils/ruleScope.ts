@@ -2,15 +2,15 @@ import { getHostname, isHostOrSubdomain } from '@utils/generic'
 import { MAIN_FRAME_RESOURCE_TYPE } from '@utils/networkUsage'
 
 export type ScopedRequest = {
-  type: string
-  url?: string
-  tabId: number
-  documentUrl?: string
+  type: string;
+  url?: string;
+  tabId: number;
+  documentUrl?: string;
 }
 
 export type ScopeLimits = {
-  proxyOnlyResourceTypes?: string[]
-  proxyOnlyPageHostnames?: string[]
+  proxyOnlyResourceTypes?: string[];
+  proxyOnlyPageHostnames?: string[];
 }
 
 const NO_TAB_ID = -1

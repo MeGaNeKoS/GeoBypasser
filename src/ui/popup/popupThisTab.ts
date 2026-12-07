@@ -26,17 +26,17 @@ const TESTING_TEXT = 'Testing...'
 const TEST_FAILED_TEXT = 'Test did not finish.'
 
 type ThisTabView = {
-  scope: PopupScope
-  chosenProxyId: string | undefined
-  testOutput: string | undefined
+  scope: PopupScope;
+  chosenProxyId: string | undefined;
+  testOutput: string | undefined;
 }
 
 type ThisTabSnapshot = {
-  proxyList: unknown
-  defaultProxy: string | undefined
-  tabProxyId: string | undefined
-  siteProxyId: string | undefined
-  notInEffect: boolean
+  proxyList: unknown;
+  defaultProxy: string | undefined;
+  tabProxyId: string | undefined;
+  siteProxyId: string | undefined;
+  notInEffect: boolean;
 }
 
 export type ThisTabMount = { refresh: () => Promise<void> }

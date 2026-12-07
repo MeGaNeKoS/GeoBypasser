@@ -21,9 +21,9 @@ import { clearSelections } from '../components/list-section'
 import { ABOUT_SECTION_ID, GENERAL_SECTION_ID, HOME_SECTION_ID, IMPORT_EXPORT_SECTION_ID, KEEP_ALIVE_SECTION_ID, NETWORK_SECTION_ID, PROXY_SECTION_ID, RULES_SECTION_ID, SITE_SECTION_ID, TEST_SECTION_ID, hashForSection, isSetAsideOnlyHash, sectionIdForHash } from './routes'
 
 type FrameNav = {
-  menu: HTMLElement
-  menuToggle: HTMLElement
-  buttons: HTMLButtonElement[]
+  menu: HTMLElement;
+  menuToggle: HTMLElement;
+  buttons: HTMLButtonElement[];
 }
 
 const COMPACT_MENU_QUERY = '(max-width: 719.98px)'

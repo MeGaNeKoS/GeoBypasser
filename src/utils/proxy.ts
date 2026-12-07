@@ -127,12 +127,12 @@ export type ProxyAnswer = Array<{ type: string; host?: string; port?: number }>
 export type ProxyDecision = {
   proxyInfo: ProxyAnswer;
   proxyId?: ProxyId;
-};
+}
 
 export type RouteDecision = ProxyDecision & {
   reason: RecordedRouteReason;
   rule?: RuleRef;
-};
+}
 
 export type RouteObserver = (requestInfo: Proxy.OnRequestDetailsType, decision: RouteDecision) => void;
 

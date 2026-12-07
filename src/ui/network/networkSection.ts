@@ -57,44 +57,44 @@ type ReadyView = {
   rules: ProxyRule[];
   proxyList: unknown;
   chrome: boolean;
-};
+}
 
 type NetworkView =
   | { kind: 'loading' }
   | { kind: 'error' }
   | ReadyView;
 
-let view: NetworkView = { kind: 'loading' };
-let selection: LogSelection | undefined;
-const expandedRows = new Set<string>();
-let clearPending = false;
-let clearFailed = false;
-let autoRefresh = false;
-let autoRefreshTimer: ReturnType<typeof setInterval> | undefined;
+let view: NetworkView = { kind: 'loading' }
+let selection: LogSelection | undefined
+const expandedRows = new Set<string>()
+let clearPending = false
+let clearFailed = false
+let autoRefresh = false
+let autoRefreshTimer: ReturnType<typeof setInterval> | undefined
 
 export async function renderNetworkSection (focusKey?: string): Promise<void> {
-  if (view.kind === 'loading') paint(focusKey);
-  view = await readView();
-  paint(focusKey);
+  if (view.kind === 'loading') paint(focusKey)
+  view = await readView()
+  paint(focusKey)
 }
 
 async function readView (): Promise<NetworkView> {
   try {
-    const [usage, config] = await Promise.all([readNetworkUsage(), getConfig()]);
+    const [usage, config] = await Promise.all([readNetworkUsage(), getConfig()])
     return {
       kind: 'ready',
       pages: requestLogPages(usage, config.proxyList),
       rules: config.rules,
       proxyList: config.proxyList,
       chrome: !supportsProxyOnRequest,
-    };
+    }
   } catch {
-    return { kind: 'error' };
+    return { kind: 'error' }
   }
 }
 
 function paint (focusKey: string | undefined): void {
-  replaceContent(requireElement(CONTAINER_ID), networkContent(), focusKey);
+  replaceContent(requireElement(CONTAINER_ID), networkContent(), focusKey)
 }
 
 function networkContent (): Node[] {
@@ -105,25 +105,25 @@ function networkContent (): Node[] {
       clearFailed ? clearFailedBanner() : null,
       ...bodyNodes(),
     ),
-  ];
+  ]
 }
 
 function bodyNodes (): Node[] {
-  if (view.kind === 'loading') return [toolbarNode(undefined), loadingCard()];
-  if (view.kind === 'error') return [toolbarNode(undefined), loadErrorBlock()];
+  if (view.kind === 'loading') return [toolbarNode(undefined), loadingCard()]
+  if (view.kind === 'error') return [toolbarNode(undefined), loadErrorBlock()]
   return [
     ...(view.chrome ? [banner({ tone: 'info', text: CHROME_NOTE })] : []),
     toolbarNode(view),
     ...logNodes(view),
-  ];
+  ]
 }
 
 function loadingCard (): HTMLElement {
-  return element('section', { class: 'log-page' }, skeletonRows(LOADING_ROW_COUNT));
+  return element('section', { class: 'log-page' }, skeletonRows(LOADING_ROW_COUNT))
 }
 
 function toolbarNode (ready: ReadyView | undefined): HTMLElement {
-  const hasSelection = selection !== undefined && selection.hosts.length > 0;
+  const hasSelection = selection !== undefined && selection.hosts.length > 0
   return logToolbar({
     actions: [refreshButton(), clearControl(), copyJsonButton(ready)],
     autoRefresh: switchField({
@@ -132,12 +132,12 @@ function toolbarNode (ready: ReadyView | undefined): HTMLElement {
     }),
     createRule: createRuleButton(ready, hasSelection),
     selectionHint: hasSelection ? null : element('span', { class: 'help' }, SELECT_HOST_HINT),
-  });
+  })
 }
 
 function copyJsonButton (ready: ReadyView | undefined): HTMLButtonElement | null {
-  if (ready === undefined || ready.pages.length === 0) return null;
-  return button(COPY_JSON_LABEL, { variant: 'quiet', focusKey: COPY_JSON_KEY, onClick: () => void copyPagesAsJson(ready.pages) });
+  if (ready === undefined || ready.pages.length === 0) return null
+  return button(COPY_JSON_LABEL, { variant: 'quiet', focusKey: COPY_JSON_KEY, onClick: () => void copyPagesAsJson(ready.pages) })
 }
 
 function createRuleButton (ready: ReadyView | undefined, hasSelection: boolean): HTMLButtonElement {
@@ -145,14 +145,14 @@ function createRuleButton (ready: ReadyView | undefined, hasSelection: boolean):
     variant: 'primary',
     disabled: ready === undefined || !hasSelection,
     onClick: () => {
-      if (ready !== undefined && selection !== undefined) createRuleFromSelection(ready, selection);
+      if (ready !== undefined && selection !== undefined) createRuleFromSelection(ready, selection)
     },
-  });
+  })
 }
 
 function logNodes (ready: ReadyView): Node[] {
-  if (ready.pages.length === 0) return [stateBlock({ title: NO_TRAFFIC_TITLE })];
-  return ready.pages.map(page => requestLogPageGroup(page, rowActionsFor(ready, page.page, selectionOnPage(selection, page.page))));
+  if (ready.pages.length === 0) return [stateBlock({ title: NO_TRAFFIC_TITLE })]
+  return ready.pages.map(page => requestLogPageGroup(page, rowActionsFor(ready, page.page, selectionOnPage(selection, page.page))))
 }
 
 function rowActionsFor (ready: ReadyView, page: string, onPage: LogSelection): LogRowActions {
@@ -166,23 +166,23 @@ function rowActionsFor (ready: ReadyView, page: string, onPage: LogSelection): L
     onToggleType: (host, type) => toggleType(page, host, type),
     onToggleExpanded: key => toggleExpanded(key),
     onSkip: (row, rule) => skipHostInRule(ready, row, rule),
-  };
+  }
 }
 
 function toggleHost (page: string, host: string): void {
-  selection = withHostToggled(selectionOnPage(selection, page), host);
-  void renderNetworkSection(`select-${expansionKey({ page, host })}`);
+  selection = withHostToggled(selectionOnPage(selection, page), host)
+  void renderNetworkSection(`select-${expansionKey({ page, host })}`)
 }
 
 function toggleType (page: string, host: string, type: string): void {
-  selection = withTypeToggled(selectionOnPage(selection, page), host, type);
-  void renderNetworkSection(`type-${host}-${type}`);
+  selection = withTypeToggled(selectionOnPage(selection, page), host, type)
+  void renderNetworkSection(`type-${host}-${type}`)
 }
 
 function toggleExpanded (key: string): void {
-  if (expandedRows.has(key)) expandedRows.delete(key);
-  else expandedRows.add(key);
-  void renderNetworkSection(`details-${key}`);
+  if (expandedRows.has(key)) expandedRows.delete(key)
+  else expandedRows.add(key)
+  void renderNetworkSection(`details-${key}`)
 }
 
 function createRuleFromSelection (ready: ReadyView, chosen: LogSelection): void {
@@ -190,7 +190,7 @@ function createRuleFromSelection (ready: ReadyView, chosen: LogSelection): void 
     proxyList: ready.proxyList,
     prefill: () => ruleFormForSelection(chosen, !ready.chrome),
     onSaved: afterRuleSaved,
-  });
+  })
 }
 
 function skipHostInRule (ready: ReadyView, row: RequestLogRow, rule: SkipRule): void {
@@ -199,17 +199,17 @@ function skipHostInRule (ready: ReadyView, row: RequestLogRow, rule: SkipRule): 
     proxyList: ready.proxyList,
     prefill: form => ruleFormSkippingHost(form, row.host),
     onSaved: afterRuleSaved,
-  });
+  })
 }
 
 function afterRuleSaved (saved: boolean): void {
-  if (!saved) return;
-  selection = undefined;
-  void renderNetworkSection();
+  if (!saved) return
+  selection = undefined
+  void renderNetworkSection()
 }
 
 async function copyPagesAsJson (pages: RequestLogPage[]): Promise<void> {
-  await navigator.clipboard.writeText(JSON.stringify(pages, null, 2));
+  await navigator.clipboard.writeText(JSON.stringify(pages, null, 2))
 }
 
 function clearFailedBanner (): HTMLDivElement {
@@ -217,7 +217,7 @@ function clearFailedBanner (): HTMLDivElement {
     tone: 'danger',
     text: CLEAR_FAILED_TEXT,
     action: button(TRY_AGAIN_LABEL, { focusKey: TRY_AGAIN_KEY, onClick: () => void confirmClear() }),
-  });
+  })
 }
 
 function loadErrorBlock (): HTMLDivElement {
@@ -225,21 +225,21 @@ function loadErrorBlock (): HTMLDivElement {
     title: LOAD_ERROR_TITLE,
     tone: 'danger',
     action: button('Retry', { focusKey: RETRY_KEY, onClick: retryLoad }),
-  });
+  })
 }
 
 function retryLoad (): void {
-  view = { kind: 'loading' };
-  void renderNetworkSection(RETRY_KEY);
+  view = { kind: 'loading' }
+  void renderNetworkSection(RETRY_KEY)
 }
 
 function refreshButton (): HTMLButtonElement {
-  return button('Refresh', { focusKey: REFRESH_KEY, onClick: () => void renderNetworkSection(REFRESH_KEY) });
+  return button('Refresh', { focusKey: REFRESH_KEY, onClick: () => void renderNetworkSection(REFRESH_KEY) })
 }
 
 function clearControl (): HTMLElement {
-  if (clearPending) return clearConfirm();
-  return button('Clear', { focusKey: CLEAR_KEY, onClick: askClear });
+  if (clearPending) return clearConfirm()
+  return button('Clear', { focusKey: CLEAR_KEY, onClick: askClear })
 }
 
 function clearConfirm (): HTMLElement {
@@ -250,41 +250,41 @@ function clearConfirm (): HTMLElement {
     pendingKey: CLEAR_KEY,
     onConfirm: confirmClear,
     onCancel: cancelClear,
-  });
+  })
 }
 
 function askClear (): void {
-  clearPending = true;
-  void renderNetworkSection(`cancel-${CLEAR_KEY}`);
+  clearPending = true
+  void renderNetworkSection(`cancel-${CLEAR_KEY}`)
 }
 
 function cancelClear (): void {
-  clearPending = false;
-  void renderNetworkSection(CLEAR_KEY);
+  clearPending = false
+  void renderNetworkSection(CLEAR_KEY)
 }
 
 async function confirmClear (): Promise<void> {
-  clearPending = false;
+  clearPending = false
   try {
-    await clearNetworkUsage();
-    clearFailed = false;
+    await clearNetworkUsage()
+    clearFailed = false
   } catch {
-    clearFailed = true;
+    clearFailed = true
   }
-  await renderNetworkSection(clearFailed ? TRY_AGAIN_KEY : REFRESH_KEY);
+  await renderNetworkSection(clearFailed ? TRY_AGAIN_KEY : REFRESH_KEY)
 }
 
 function setAutoRefresh (enabled: boolean): void {
-  autoRefresh = enabled;
-  clearInterval(autoRefreshTimer);
-  autoRefreshTimer = enabled ? setInterval(refreshWhenShown, AUTO_REFRESH_INTERVAL_MS) : undefined;
-  void renderNetworkSection(AUTO_REFRESH_KEY);
+  autoRefresh = enabled
+  clearInterval(autoRefreshTimer)
+  autoRefreshTimer = enabled ? setInterval(refreshWhenShown, AUTO_REFRESH_INTERVAL_MS) : undefined
+  void renderNetworkSection(AUTO_REFRESH_KEY)
 }
 
 function refreshWhenShown (): void {
-  if (!requireElement(NETWORK_SECTION_ID).classList.contains('active')) return;
-  refreshInBackground(() => renderNetworkSection(), LIVE_REFRESH_FAILED_TEXT);
+  if (!requireElement(NETWORK_SECTION_ID).classList.contains('active')) return
+  refreshInBackground(() => renderNetworkSection(), LIVE_REFRESH_FAILED_TEXT)
 }
 
-onNetworkMonitoringChanged(refreshWhenShown);
-onNetworkUsageChanged(refreshWhenShown);
+onNetworkMonitoringChanged(refreshWhenShown)
+onNetworkUsageChanged(refreshWhenShown)

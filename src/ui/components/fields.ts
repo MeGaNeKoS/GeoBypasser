@@ -96,7 +96,7 @@ export type SwitchFieldOptions = {
   help?: Child;
   fault?: string;
   showWhen?: string;
-};
+}
 
 export function switchField (options: SwitchFieldOptions): HTMLDivElement {
   return element('div', { class: 'field field--switch', 'data-show-when': options.showWhen },

@@ -6,9 +6,9 @@ import { isRuleActive } from '@utils/usable'
 import { isValidRule } from '@utils/validity'
 
 export type PopupTarget = {
-  scope: PopupScope
-  tabId: number | undefined
-  host: string | undefined
+  scope: PopupScope;
+  tabId: number | undefined;
+  host: string | undefined;
 }
 
 export type ProxyChange =

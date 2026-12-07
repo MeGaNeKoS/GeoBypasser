@@ -11,8 +11,8 @@ import { openSiteEditor } from '../sites/siteSheet'
 import { startCommunityRules } from '../import-export/importExportSection'
 
 type ActionOptions = {
-  variant?: ButtonVariant
-  disabled?: boolean
+  variant?: ButtonVariant;
+  disabled?: boolean;
 }
 
 export function statusCard (status: HomeStatus, setAside: SetAsideSummary): HTMLElement {

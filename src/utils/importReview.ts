@@ -14,28 +14,28 @@ export type DuplicateResolution = 'keepExisting' | 'useNew' | 'keepBoth'
 export type DuplicateKind = 'proxy' | 'site' | 'keepAlive' | 'rule'
 
 export interface ReviewDuplicate {
-  key: string
-  kind: DuplicateKind
-  label: string
-  allowedResolutions: DuplicateResolution[]
-  resolution: DuplicateResolution
-  storedIndex?: number
+  key: string;
+  kind: DuplicateKind;
+  label: string;
+  allowedResolutions: DuplicateResolution[];
+  resolution: DuplicateResolution;
+  storedIndex?: number;
 }
 
 export interface AddCounts {
-  proxies: number
-  rules: number
-  keepAliveRules: number
-  siteOverrides: number
+  proxies: number;
+  rules: number;
+  keepAliveRules: number;
+  siteOverrides: number;
 }
 
 export interface ImportReview {
-  adds: AddCounts
-  notes: { refused: ImportNote[]; ignored: ImportNote[] }
-  duplicates: ReviewDuplicate[]
-  rulesAlreadyPresent: number
-  settingChanges: SettingChange[]
-  canImport: boolean
+  adds: AddCounts;
+  notes: { refused: ImportNote[]; ignored: ImportNote[] };
+  duplicates: ReviewDuplicate[];
+  rulesAlreadyPresent: number;
+  settingChanges: SettingChange[];
+  canImport: boolean;
 }
 
 interface RuleWrite {
@@ -44,13 +44,13 @@ interface RuleWrite {
 }
 
 export interface ImportDecisions {
-  duplicates: Record<string, DuplicateResolution>
-  settings: ImportableSetting[]
+  duplicates: Record<string, DuplicateResolution>;
+  settings: ImportableSetting[];
 }
 
 export interface AppliedImport {
-  targets: ReviewTargets
-  added: AddCounts
+  targets: ReviewTargets;
+  added: AddCounts;
 }
 
 type IncomingTargets = Partial<ReviewTargets>

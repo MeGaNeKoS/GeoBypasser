@@ -19,14 +19,14 @@ import {
 export type ImportNoteKind = 'refused' | 'ignored'
 
 export interface ImportNote {
-  kind: ImportNoteKind
-  entry: string
-  text: string
+  kind: ImportNoteKind;
+  entry: string;
+  text: string;
 }
 
 export interface ImportResult<T> {
-  accepted: T
-  notes: ImportNote[]
+  accepted: T;
+  notes: ImportNote[];
 }
 
 const PATTERN_FIELDS = ['match', 'bypassUrlPatterns', 'forceProxyUrlPatterns'] as const
@@ -213,10 +213,10 @@ export type ImportableSetting = 'defaultProxy' | 'fallbackDirect' | 'testProxyUr
 export type ImportableSettings = Pick<GeoBypassSettings, ImportableSetting>
 
 export interface SettingChange {
-  setting: ImportableSetting
-  title: string
-  oldText: string
-  newText: string
+  setting: ImportableSetting;
+  title: string;
+  oldText: string;
+  newText: string;
 }
 
 const IMPORTABLE_SETTINGS: readonly ImportableSetting[] = ['defaultProxy', 'fallbackDirect', 'testProxyUrl']

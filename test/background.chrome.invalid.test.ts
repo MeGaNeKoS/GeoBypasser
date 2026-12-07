@@ -67,7 +67,7 @@ describe('Chrome background with set aside entries', () => {
   beforeAll(resetBackground)
 
   it('keeps a set aside proxy out of the PAC and the auth filter, before and after a live change', async () => {
-    ;(global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
+    (global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
     browser.storage.local.get.mockImplementation(async (keys: any) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in setAsideStored).map(k => [k, setAsideStored[k]]))
@@ -100,7 +100,7 @@ describe('Chrome background with wrong-type entries inside sections', () => {
   beforeAll(resetBackground)
 
   it('keeps a proxy of an unknown type out of the PAC and the auth filter, before and after a live change', async () => {
-    ;(global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
+    (global as any).chrome = { webRequest: { onAuthRequired: { addListener: addAuth } } }
     browser.storage.local.get.mockImplementation(async (keys: any) => {
       if (typeof keys === 'string') return {}
       return Object.fromEntries((keys as string[]).filter(k => k in wrongTypeStored).map(k => [k, wrongTypeStored[k]]))

@@ -3,9 +3,9 @@ import { supportsProxyOnRequest } from '@utils/env'
 import { hostForTabUrl } from '@utils/popupView'
 
 export type PopupContext = {
-  tabId: number | undefined
-  host: string | undefined
-  supportsPerTabProxy: boolean
+  tabId: number | undefined;
+  host: string | undefined;
+  supportsPerTabProxy: boolean;
 }
 
 export async function readPopupContext (): Promise<PopupContext> {

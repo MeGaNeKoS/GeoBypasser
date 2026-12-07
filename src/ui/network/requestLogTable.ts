@@ -98,7 +98,7 @@ function logRow (row: RequestLogRow, context: TableContext, key: string): HTMLTa
 }
 
 function hostNodes (host: string): Child[] {
-  return host.split('.').flatMap((label, index) => (index === 0 ? [label] : ['.', element('wbr', {}), label]));
+  return host.split('.').flatMap((label, index) => (index === 0 ? [label] : ['.', element('wbr', {}), label]))
 }
 
 function hostCheckbox (row: RequestLogRow, actions: LogRowActions, key: string): HTMLLabelElement {

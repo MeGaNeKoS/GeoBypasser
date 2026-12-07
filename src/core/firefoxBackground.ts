@@ -27,7 +27,7 @@ export type FirefoxBackgroundPorts = {
   onTabRemoved: (listener: (tabId: number) => void) => void;
   onProxyError: (listener: (error: Proxy.OnErrorErrorType) => void) => void;
   onStorageChanged: (listener: (changes: StorageChanges, areaName: string) => Promise<void>) => void;
-};
+}
 
 export function startFirefoxBackground (ports: FirefoxBackgroundPorts) {
   const networkMonitor = createNetworkMonitor(

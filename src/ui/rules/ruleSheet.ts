@@ -13,7 +13,7 @@ import type { ResourceTypeMode, RuleForm } from '@utils/ruleDraft'
 import { UNKNOWN_TYPES_FIELD, fineTuningDisclosure } from './ruleFineTuning'
 import { changeRuleList } from './ruleStore'
 
-export type RuleEntry = { raw: unknown; position: number; invalid: boolean };
+export type RuleEntry = { raw: unknown; position: number; invalid: boolean }
 
 export type RuleEditorOptions = {
   entry?: RuleEntry;
