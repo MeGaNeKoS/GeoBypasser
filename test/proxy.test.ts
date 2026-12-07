@@ -10,6 +10,7 @@ import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
 import { browser } from './setup'
 import type { ProxyListItem } from '@customTypes/proxy'
 import { DIRECT_PROXY_ID } from '@constant/proxy'
+import * as genericModule from '@utils/generic'
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -120,7 +121,7 @@ describe('makeDefaultProxyHandler', () => {
 
 describe('testProxyConfigQueued', () => {
   it('processes queued tests sequentially', async () => {
-    const fetchSpy = jest.spyOn(require('@utils/generic'), 'fetchWithTimeout').mockResolvedValue({ ok: true } as any)
+    const fetchSpy = jest.spyOn(genericModule, 'fetchWithTimeout').mockResolvedValue({ ok: true } as any)
     const results: string[] = []
     await testProxyConfigQueued(proxy, 'https://t', () => { results.push('1') })
     await testProxyConfigQueued(proxy, 'https://t', () => { results.push('2') })

@@ -1,5 +1,6 @@
 import { browser } from './setup'
-import { letBackgroundStart } from './keepAliveFakeCheck'
+import { letBackgroundStart, withFakeProxyCheck as mockWithFakeProxyCheck } from './keepAliveFakeCheck'
+import * as firefoxAdapter from '@adapters/firefox'
 
 jest.mock('@utils/storage', () => {
   const original = jest.requireActual('@utils/storage')
@@ -18,7 +19,7 @@ jest.mock('@utils/storage', () => {
   }
 })
 
-jest.mock('@adapters/firefox', () => require('./keepAliveFakeCheck').withFakeProxyCheck())
+jest.mock('@adapters/firefox', () => mockWithFakeProxyCheck())
 
 describe('background init', () => {
   beforeEach(() => { jest.useFakeTimers() })
@@ -29,7 +30,7 @@ describe('background init', () => {
     await import('../src/background.firefox')
     await letBackgroundStart()
     expect(browser.proxy.onRequest._listeners.length).toBeGreaterThan(0)
-    const { fakeProxyCheck } = require('@adapters/firefox') as { fakeProxyCheck: jest.Mock }
+    const { fakeProxyCheck } = firefoxAdapter as unknown as { fakeProxyCheck: jest.Mock }
     expect(fakeProxyCheck).toHaveBeenCalled()
   })
 })

@@ -1,3 +1,4 @@
+import * as keepAliveModule from '@core/keepAlive'
 import { makeOnActiveHandler, makeOnUpdateHandler } from '@core/keepAlive'
 import { keepAlivePorts, maybeUpdateProxyKeepAlive } from './keepAliveHarness'
 import type { GeoBypassRuntimeSettings } from '@customTypes/settings'
@@ -29,7 +30,7 @@ describe('maybeUpdateProxyKeepAlive', () => {
       consecutiveFailures: 0,
       reportedDown: false,
     }
-    const spy = jest.spyOn(require('@core/keepAlive'), 'keepAliveProxyStatus').mockImplementation(() => {})
+    const spy = jest.spyOn(keepAliveModule, 'keepAliveProxyStatus').mockImplementation(() => {})
     maybeUpdateProxyKeepAlive(proxy, state)
     expect(state.timer).not.toBeNull()
     state.activeTabs.get('x')!.clear()

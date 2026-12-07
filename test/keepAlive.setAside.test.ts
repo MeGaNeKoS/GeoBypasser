@@ -1,8 +1,7 @@
 import { browser } from './setup'
 import { STORAGE_KEYS } from '@constant/storageKeys'
-import { letBackgroundStart } from './keepAliveFakeCheck'
-
-jest.mock('@adapters/firefox', () => require('./keepAliveFakeCheck').withFakeProxyCheck())
+import { letBackgroundStart, withFakeProxyCheck as mockWithFakeProxyCheck } from './keepAliveFakeCheck'
+jest.mock('@adapters/firefox', () => mockWithFakeProxyCheck())
 
 const good = { id: 'good', type: 'http', host: 'good.lan', port: 8080, proxyDNS: false }
 const bad = { id: 'bad', type: 'http', host: 'bad.lan', port: 8081, proxyDNS: false }
@@ -47,7 +46,7 @@ describe('keep-alive entries that are set aside', () => {
     await import('../src/background.firefox')
     await letBackgroundStart()
 
-    const { fakeProxyCheck } = require('@adapters/firefox') as { fakeProxyCheck: jest.Mock }
+    const { fakeProxyCheck } = await import('@adapters/firefox') as unknown as { fakeProxyCheck: jest.Mock }
     const checkedIds = fakeProxyCheck.mock.calls.map(call => call[0].id)
     expect(checkedIds).toContain('good')
     expect(checkedIds).not.toContain('bad')
@@ -69,7 +68,7 @@ describe('keep-alive rule with an invalid test URL', () => {
     await import('../src/background.firefox')
     await letBackgroundStart()
 
-    const { fakeProxyCheck } = require('@adapters/firefox') as { fakeProxyCheck: jest.Mock }
+    const { fakeProxyCheck } = await import('@adapters/firefox') as unknown as { fakeProxyCheck: jest.Mock }
     expect(fakeProxyCheck).toHaveBeenCalled()
     const [, testUrl] = fakeProxyCheck.mock.calls[0]
     expect(testUrl).toBe('https://www.google.com/')
