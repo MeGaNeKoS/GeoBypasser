@@ -312,7 +312,8 @@ async function testProxyConfig (
     if (res.ok) {
       result = { success: true }
     } else {
-      result = { success: false, error: `HTTP error: ${res.status}` }
+      const loginFailure = takeLoginFailure(proxy.host, proxy.port)
+      result = { success: false, error: loginFailure ? testFailureReason(undefined, undefined, loginFailure) : `HTTP error: ${res.status}` }
     }
     sendResult({ ...result, proxy: `${proxy.host}:${proxy.port}` } as ProxyTestResult)
   } catch (err) {
