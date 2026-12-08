@@ -16,7 +16,6 @@ import { isValidFailoverTimeout } from '@utils/validity'
 import { testFailureReason } from '@utils/proxyTestOutcome'
 import { forgetLoginFailure, takeLoginFailure } from '@utils/proxyLoginFailures'
 import OnAuthRequiredDetailsTypeChallengerType = WebRequest.OnAuthRequiredDetailsTypeChallengerType
-import OnAuthRequiredDetailsType = WebRequest.OnAuthRequiredDetailsType
 
 type ProxyTestJob = {
   proxy: ProxyListItem;
@@ -268,16 +267,6 @@ export function getProxyTypeByChallenger (
   return usableProxies(proxyList).find(proxy =>
     proxy.host === host && proxy.port == port && proxy.type === 'http',
   )
-}
-
-export function authCredentialsFor (
-  details: Pick<OnAuthRequiredDetailsType, 'isProxy' | 'challenger'>,
-  proxyList: ProxyListItem[],
-): { username: string; password: string } | undefined {
-  if (!details.isProxy) return undefined
-  const proxy = getProxyTypeByChallenger(details.challenger.host, details.challenger.port, proxyList)
-  if (!proxy) return undefined
-  return { username: proxy.username || '', password: proxy.password || '' }
 }
 
 type TestProxyInfo = {

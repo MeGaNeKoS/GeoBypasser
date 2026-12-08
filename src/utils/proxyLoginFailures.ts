@@ -3,7 +3,7 @@ export type LoginFailureKind = 'rejected' | 'missing'
 const failuresByProxy = new Map<string, LoginFailureKind>()
 
 function proxyKey (host: string, port: number): string {
-  return JSON.stringify([host, port])
+  return JSON.stringify([host.trim(), port])
 }
 
 export function recordLoginFailure (host: string, port: number, kind: LoginFailureKind): void {
