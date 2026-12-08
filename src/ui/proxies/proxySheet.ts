@@ -1,14 +1,15 @@
 import type { ProxyListItem } from '@customTypes/proxy'
 import type { ProxyType } from '@customTypes/generic'
 import { supportsProxyOnRequest } from '@utils/env'
-import { proxyFormFaults, proxyFormOf, proxyFromForm, proxyListReplacingAt, proxyListWith } from '@utils/proxyDraft'
+import { applyProxyLine, proxyFormFaults, proxyFormOf, proxyFromForm, proxyListReplacingAt, proxyListWith } from '@utils/proxyDraft'
 import type { ProxyForm } from '@utils/proxyDraft'
+import { parseProxyLine } from '@utils/proxyLine'
 import { segmented, switchControl } from '../components/controls'
 import type { SegmentOption } from '../components/controls'
 import { badge } from '../components/feedback'
 import { disclosure } from '../components/disclosure'
 import { passwordField, switchField, textField } from '../components/fields'
-import { draftFlag, draftOf, draftValue, faultFor, openSheet } from '../components/sheet'
+import { draftFlag, draftOf, draftValue, faultFor, openSheet, readDraft } from '../components/sheet'
 import type { Draft, Fault } from '../components/sheet'
 import { element } from '../dom'
 import type { Child } from '../dom'
@@ -31,6 +32,11 @@ const DNS_LOCKED_TEXT = 'Always on the proxy side for HTTP proxies.'
 const FAILOVER_HELP = 'How long to wait on this proxy before treating it as failed. Leave empty for the default: 3 seconds, or 30 for an HTTP proxy with a username.'
 const FAILOVER_UNITS = 'seconds'
 const FIREFOX_ONLY_NOTE = 'Chrome ignores both settings. They are saved and take effect in Firefox.'
+const PASTE_FIELD_ID = 'proxy-line'
+const PASTE_FIELD_LABEL = 'Paste a proxy'
+const PASTE_FIELD_PLACEHOLDER = 'http://user:pass@host:8080'
+const PASTE_FIELD_HELP = 'Fills the fields below. The line itself is not kept.'
+const UNSUBMITTED_FIELD_NAME = ''
 
 export function openProxyEditor (options: ProxyEditorOptions): void {
   const form = proxyFormOf(options.entry?.proxy ?? options.prefill)
@@ -72,6 +78,7 @@ function formFromDraft (draft: Draft): ProxyForm {
 
 function renderFields (form: ProxyForm, faults: Fault[]): Node[] {
   return [
+    pasteField('', undefined),
     textField({ name: 'label', label: 'Label', value: form.label, fault: faultFor(faults, 'label') }),
     typeField(form, faults),
     element('div', { class: 'field-pair' },
@@ -86,6 +93,58 @@ function renderFields (form: ProxyForm, faults: Fault[]): Node[] {
     notifyField(form),
     advancedGroup(form, faults),
   ]
+}
+
+function pasteField (value: string, problem: string | undefined): HTMLDivElement {
+  const field: HTMLDivElement = textField({
+    name: UNSUBMITTED_FIELD_NAME,
+    id: PASTE_FIELD_ID,
+    label: PASTE_FIELD_LABEL,
+    value,
+    placeholder: PASTE_FIELD_PLACEHOLDER,
+    help: PASTE_FIELD_HELP,
+    fault: problem,
+    onChange: text => fillFromPasteLine(text, field),
+  })
+  return field
+}
+
+function fillFromPasteLine (text: string, field: HTMLDivElement): void {
+  const result = parseProxyLine(text)
+  if (!result.ok) {
+    replaceAndFocus(field, pasteField(text, result.problem))
+    return
+  }
+  const form = field.closest('form')
+  if (form === null) throw new Error('the paste field is not inside the proxy sheet form')
+  writeProxyForm(form, applyProxyLine(formFromDraft(readDraft(form)), result.fields))
+  replaceAndFocus(field, pasteField('', undefined))
+}
+
+function replaceAndFocus (field: HTMLDivElement, replacement: HTMLDivElement): void {
+  field.replaceWith(replacement)
+  replacement.querySelector('input')?.focus()
+}
+
+function writeProxyForm (form: HTMLFormElement, next: ProxyForm): void {
+  inputNamed(form, 'host').value = next.host
+  inputNamed(form, 'port').value = next.port
+  inputNamed(form, 'username').value = next.username
+  inputNamed(form, 'password').value = next.password
+  checkTypeOption(form, next.type)
+}
+
+function inputNamed (form: HTMLFormElement, name: string): HTMLInputElement {
+  const input = form.querySelector<HTMLInputElement>(`input[name="${name}"]`)
+  if (input === null) throw new Error(`the proxy sheet has no ${name} input`)
+  return input
+}
+
+function checkTypeOption (form: HTMLFormElement, type: string): void {
+  const option = form.querySelector<HTMLInputElement>(`input[name="type"][value="${type}"]`)
+  if (option === null) throw new Error(`the proxy sheet has no ${type} type option`)
+  option.checked = true
+  option.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 function typeField (form: ProxyForm, faults: Fault[]): HTMLElement {

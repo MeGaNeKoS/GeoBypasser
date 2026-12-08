@@ -2,6 +2,7 @@ import type { ProxyListItem } from '@customTypes/proxy'
 import type { ProxyType } from '@customTypes/generic'
 import { mergeEditedFields, PROXY_FORM_FIELDS } from '@utils/editFields'
 import { proxyFieldsAtFault } from '@utils/saveDecisions'
+import type { ProxyLineFields } from '@utils/proxyLine'
 
 export type ProxyForm = {
   label: string;
@@ -60,6 +61,17 @@ export function proxyFromForm (form: ProxyForm, id: string): ProxyListItem {
   const failoverTimeout = failoverTimeoutOf(form.failoverTimeout)
   if (failoverTimeout !== undefined) proxy.failoverTimeout = failoverTimeout
   return proxy
+}
+
+export function applyProxyLine (form: ProxyForm, fields: Partial<ProxyLineFields>): ProxyForm {
+  return {
+    ...form,
+    type: fields.type ?? form.type,
+    host: fields.host ?? form.host,
+    port: fields.port === undefined ? form.port : String(fields.port),
+    username: fields.username ?? form.username,
+    password: fields.password ?? form.password,
+  }
 }
 
 export function isFailoverTimeoutText (text: string): boolean {
