@@ -1,6 +1,6 @@
 import type { ProxyId } from '@customTypes/generic'
 import type { Proxy } from 'webextension-polyfill'
-import { answerProxyAuthWhenReady, type AuthChallenge, type ProxyAuthResponse, type ProxyListReady } from '@core/proxyAuth'
+import { answerProxyAuthWhenReady, createAnsweredAuthRequests, type AuthChallenge, type ProxyAuthResponse, type ProxyListReady } from '@core/proxyAuth'
 import { APP_NAME } from '@constant/defaults'
 import { applyStorageChanges, createConfigState, type ConfigChangePorts, type ConfigState, type StorageChanges } from '@core/config'
 import { createKeepAlive, type KeepAlivePorts, type KeepAliveTabListeners } from '@core/keepAlive'
@@ -45,7 +45,8 @@ export function startFirefoxBackground (ports: FirefoxBackgroundPorts) {
   const gate = createReadinessGate(() => loadInitialRuntime(configGate, ports, routing, keepAlive))
 
   const proxyListReady: ProxyListReady = use => configGate.whenReady(config => use(config.settings.proxyList))
-  ports.registerProxyAuth(details => answerProxyAuthWhenReady(details, proxyListReady))
+  const answeredAuthRequests = createAnsweredAuthRequests()
+  ports.registerProxyAuth(details => answerProxyAuthWhenReady(details, proxyListReady, answeredAuthRequests))
   ports.registerNetworkMonitor(networkMonitor)
 
   ports.onRuntimeMessage(message => {

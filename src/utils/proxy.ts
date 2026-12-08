@@ -14,6 +14,7 @@ import type { RecordedRouteReason } from '@utils/networkUsage'
 import { isRuleActive, overridesMostSpecificFirst, usableOverrides, usableProxies, usableRules } from '@utils/usable'
 import { isValidFailoverTimeout } from '@utils/validity'
 import { testFailureReason } from '@utils/proxyTestOutcome'
+import { forgetLoginFailure, takeLoginFailure } from '@utils/proxyLoginFailures'
 import OnAuthRequiredDetailsTypeChallengerType = WebRequest.OnAuthRequiredDetailsTypeChallengerType
 import OnAuthRequiredDetailsType = WebRequest.OnAuthRequiredDetailsType
 
@@ -314,6 +315,7 @@ async function testProxyConfig (
     browser.proxy.onRequest.addListener(testProxyHandler, { urls: [testUrl] })
     restore = async () => { browser.proxy.onRequest.removeListener(testProxyHandler!) }
   }
+  forgetLoginFailure(proxy.host, proxy.port)
   try {
     const res = await fetchWithTimeout(new URL(testUrl), { method: 'HEAD', cache: 'no-store' },
       isAuthenticatedHttp(proxy) ? 30_000 : 5_000)
@@ -327,7 +329,8 @@ async function testProxyConfig (
   } catch (err) {
     console.log(err)
     const code = await valueWithin(errorCode.code, ERROR_CODE_WAIT_MS)
-    sendResult({ success: false, error: testFailureReason(err, code), proxy: `${proxy.host}:${proxy.port}` })
+    const loginFailure = takeLoginFailure(proxy.host, proxy.port)
+    sendResult({ success: false, error: testFailureReason(err, code, loginFailure), proxy: `${proxy.host}:${proxy.port}` })
   } finally {
     errorCode.stop()
     if (restore) await restore()

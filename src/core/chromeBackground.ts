@@ -1,5 +1,5 @@
 import type { Types } from 'webextension-polyfill'
-import { answerProxyAuthWhenReady, type AuthChallenge, type ProxyAuthResponse, type ProxyListReady } from '@core/proxyAuth'
+import { answerProxyAuthWhenReady, createAnsweredAuthRequests, type AuthChallenge, type ProxyAuthResponse, type ProxyListReady } from '@core/proxyAuth'
 import { createProxyControl, isGetProxyControlMessage, type ProxyControlPorts } from '@core/proxyControl'
 import { createPacRouting, type PacPorts } from '@core/routing'
 import { applySectionChanges, createConfigState, type ConfigState, type StorageChanges } from '@core/config'
@@ -40,8 +40,9 @@ export function startChromeBackground (ports: ChromeBackgroundPorts) {
   const gate = createReadinessGate(() => loadChromeContext(configGate, ports, pac))
 
   const proxyListReady: ProxyListReady = use => configGate.whenReady(config => use(config.settings.proxyList))
+  const answeredAuthRequests = createAnsweredAuthRequests()
   ports.registerProxyAuth((details, respond) => {
-    answerProxyAuthWhenReady(details, proxyListReady).then(respond)
+    answerProxyAuthWhenReady(details, proxyListReady, answeredAuthRequests).then(respond)
   })
   ports.onProxyLevelChanged(async levelOfControl => {
     await gate.whenReady(({ proxyControl }) => proxyControl.levelOfControlChanged(levelOfControl))

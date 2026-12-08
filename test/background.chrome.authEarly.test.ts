@@ -51,7 +51,7 @@ describe('Chrome auth challenge arriving before the stored read resolves', () =>
     startChromeBackground(chrome.ports)
 
     let answered = false
-    const answer = chrome.challenge({ isProxy: true, challenger: { host: 'good.lan', port: 8080 } })
+    const answer = chrome.challenge({ isProxy: true, challenger: { host: 'good.lan', port: 8080 }, requestId: 'req-early' })
       .then(response => { answered = true; return response })
     await settle()
     expect(answered).toBe(false)
