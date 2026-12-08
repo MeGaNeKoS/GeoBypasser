@@ -113,7 +113,7 @@ describe('applying the decisions made in the review', () => {
     const incoming = { ...office, id: 'p9', label: 'Office new' }
     const { review, verdict } = reviewOf({ proxyList: [incoming] })
 
-    const applied = applyImportDecisions(stored, verdict.accepted, review, { duplicates: { 'proxy:0': 'useNew' }, settings: [] }, newId)
+    const applied = applyImportDecisions(stored, verdict.accepted, review, { duplicates: { 'proxy:0': 'useNew' }, settings: [], directRulesProxyId: undefined }, newId)
 
     expect(applied.targets.proxyList).toEqual([{ ...incoming, id: 'p1' }])
     expect(applied.added.proxies).toBe(1)
@@ -122,7 +122,7 @@ describe('applying the decisions made in the review', () => {
   it('appends a copy with a new id and a copy label when Keep both is chosen', () => {
     const { review, verdict } = reviewOf({ proxyList: [{ ...office, id: 'p9' }] })
 
-    const applied = applyImportDecisions(stored, verdict.accepted, review, { duplicates: { 'proxy:0': 'keepBoth' }, settings: [] }, newId)
+    const applied = applyImportDecisions(stored, verdict.accepted, review, { duplicates: { 'proxy:0': 'keepBoth' }, settings: [], directRulesProxyId: undefined }, newId)
 
     expect(applied.targets.proxyList).toEqual([office, { ...office, id: 'new-id', label: 'Office (copy)' }])
   })
@@ -133,6 +133,7 @@ describe('applying the decisions made in the review', () => {
     const applied = applyImportDecisions(stored, verdict.accepted, review, {
       duplicates: { 'site:a.example': 'useNew' },
       settings: ['defaultProxy'],
+      directRulesProxyId: undefined,
     }, newId)
 
     expect(applied.targets.perWebsiteOverride).toEqual({ 'a.example': 'p2' })

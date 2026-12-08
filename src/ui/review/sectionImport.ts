@@ -16,7 +16,7 @@ export async function reviewSectionImport (incomingFor: IncomingFor, notes: Impo
   let review = await reviewAgainstStored(incomingFor, notes)
   const messages = [...review.review.notes.refused, ...review.review.notes.ignored].map(note => note.text)
   while (true) {
-    const decisions = await askImportReview(review.review)
+    const decisions = await askImportReview(review.review, review.stored.proxyList)
     if (decisions === null) return { messages, targets: null, added: null }
     const current = await reviewAgainstStored(incomingFor, notes)
     if (reviewStillHolds(review.review, current.review)) {

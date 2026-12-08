@@ -24,7 +24,7 @@ const incoming: Partial<ReviewTargets> = { proxyList: [officeCopy], keepAliveRul
 const newId = () => 'new-id'
 
 function decide (duplicates: Record<string, DuplicateResolution>): ImportDecisions {
-  return { duplicates, settings: [] }
+  return { duplicates, settings: [], directRulesProxyId: undefined }
 }
 
 function applyWith (decisions: ImportDecisions) {

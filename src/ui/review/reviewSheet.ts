@@ -1,3 +1,5 @@
+import { DIRECT_PROXY_ID } from '@constant/proxy'
+import type { ProxyListItem } from '@customTypes/proxy'
 import type { ImportDecisions, ImportReview, ReviewDuplicate, DuplicateResolution } from '@utils/importReview'
 import { defaultDecisions, describePlanned, plannedGroupShown } from '@utils/importReview'
 import type { ImportNote, ImportableSetting, SettingChange } from '@utils/importFiles'
@@ -5,6 +7,7 @@ import { element } from '../dom'
 import { banner } from '../components/feedback'
 import { segmented } from '../components/controls'
 import type { SegmentOption } from '../components/controls'
+import { proxySelectField } from '../components/proxy-select'
 import { draftOf, openSheet } from '../components/sheet'
 import { icon } from '../icons'
 import type { IconName } from '../icons'
@@ -16,6 +19,7 @@ const FAILURE_TITLE = 'Import failed'
 const IMPORT_LABEL = 'Import'
 const CHOOSE_ANOTHER_LABEL = 'Choose another'
 const PLANNED_HEADING = 'To add'
+const DIRECT_RULES_LABEL = 'Rules with no proxy'
 const RESOLUTION_LABELS: Record<DuplicateResolution, string> = {
   keepExisting: 'Keep existing',
   useNew: 'Use new',
@@ -28,7 +32,7 @@ const SETTING_OPTIONS: SegmentOption<SettingChoice>[] = [
 const NOTE_ICONS: Record<ImportNote['kind'], IconName> = { refused: 'alert', ignored: 'info' }
 const MONO_SETTINGS: ImportableSetting[] = ['testProxyUrl']
 
-export function askImportReview (review: ImportReview): Promise<ImportDecisions | null> {
+export function askImportReview (review: ImportReview, storedProxies: ProxyListItem[]): Promise<ImportDecisions | null> {
   return new Promise(resolve => {
     const decisions = defaultDecisions(review)
     openSheet({
@@ -36,7 +40,7 @@ export function askImportReview (review: ImportReview): Promise<ImportDecisions 
       saveLabel: IMPORT_LABEL,
       saveDisabled: !review.canImport,
       draft: draftOf({}),
-      render: () => reviewBody(review, decisions),
+      render: () => reviewBody(review, storedProxies, decisions),
       validate: () => [],
       save: () => resolve(decisions),
       closed: () => resolve(null),
@@ -55,10 +59,11 @@ export function showImportFailure (message: string, chooseAnother: () => void): 
   })
 }
 
-function reviewBody (review: ImportReview, decisions: ImportDecisions): Node[] {
+function reviewBody (review: ImportReview, storedProxies: ProxyListItem[], decisions: ImportDecisions): Node[] {
   return [
     ...plannedGroup(review),
     ...alreadyPresentGroup(review),
+    ...directRulesGroup(review, storedProxies, decisions),
     ...attentionGroup([...review.notes.refused, ...review.notes.ignored]),
     ...duplicateGroup(review.duplicates, decisions),
     ...settingGroup(review.settingChanges, decisions),
@@ -74,6 +79,20 @@ function alreadyPresentGroup (review: ImportReview): Node[] {
   if (review.rulesAlreadyPresent === 0) return []
   const noun = review.rulesAlreadyPresent === 1 ? 'rule' : 'rules'
   return [element('p', {}, `${review.rulesAlreadyPresent} ${noun} already present`)]
+}
+
+function directRulesGroup (review: ImportReview, storedProxies: ProxyListItem[], decisions: ImportDecisions): Node[] {
+  if (review.directRules === 0 || storedProxies.length === 0) return []
+  return [proxySelectField({
+    name: 'direct-rules-proxy',
+    label: `${DIRECT_RULES_LABEL} (${review.directRules})`,
+    proxyList: storedProxies,
+    proxyId: decisions.directRulesProxyId ?? DIRECT_PROXY_ID,
+    fault: undefined,
+    onChange: value => {
+      decisions.directRulesProxyId = value === DIRECT_PROXY_ID ? undefined : value
+    },
+  })]
 }
 
 function attentionGroup (notes: ImportNote[]): Node[] {

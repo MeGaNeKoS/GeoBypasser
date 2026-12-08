@@ -1,3 +1,4 @@
+import { DIRECT_PROXY_ID } from '@constant/proxy'
 import type { ProxyListItem, ProxyRule } from '@customTypes/proxy'
 import type { GeoBypassSettings } from '@customTypes/settings'
 import { findSettingChanges, withAppliedSettings } from '@utils/importFiles'
@@ -34,6 +35,7 @@ export interface ImportReview {
   notes: { refused: ImportNote[]; ignored: ImportNote[] };
   duplicates: ReviewDuplicate[];
   rulesAlreadyPresent: number;
+  directRules: number;
   settingChanges: SettingChange[];
   canImport: boolean;
 }
@@ -46,6 +48,7 @@ interface RuleWrite {
 export interface ImportDecisions {
   duplicates: Record<string, DuplicateResolution>;
   settings: ImportableSetting[];
+  directRulesProxyId: string | undefined;
 }
 
 export interface AppliedImport {
@@ -69,7 +72,7 @@ const COUNT_PHRASES: [keyof AddCounts, string, string][] = [
   ['keepAliveRules', 'keep-alive rule', 'keep-alive rules'],
   ['siteOverrides', 'site', 'sites'],
 ]
-const NO_DECISIONS: ImportDecisions = { duplicates: {}, settings: [] }
+const NO_DECISIONS: ImportDecisions = { duplicates: {}, settings: [], directRulesProxyId: undefined }
 const NOTHING_IMPORTABLE = 'Nothing in this file can be imported'
 const NOTHING_IMPORTED = 'Nothing was imported'
 const IMPORTED_PREFIX = 'Imported '
@@ -88,6 +91,7 @@ export function reviewImport (
   const keepAliveRules = remapped.keepAliveRules ?? {}
   const siteOverrides = remapped.perWebsiteOverride ?? {}
   const rulesAlreadyPresent = rules.filter(rule => isIdenticalToStored(stored.rules, rule)).length
+  const directRules = rules.filter(rule => rule.proxyId === DIRECT_PROXY_ID && !isIdenticalToStored(stored.rules, rule)).length
   const duplicates = [
     ...proxyDuplicates(stored.proxyList, proxies),
     ...ruleDuplicates(stored.rules, rules),
@@ -109,6 +113,7 @@ export function reviewImport (
     },
     duplicates,
     rulesAlreadyPresent,
+    directRules,
     settingChanges,
     canImport: totalOf(adds) + duplicates.length > 0 || settingChanges.length > 0,
   }
@@ -118,6 +123,7 @@ export function defaultDecisions (review: ImportReview): ImportDecisions {
   return {
     duplicates: Object.fromEntries(review.duplicates.map(duplicate => [duplicate.key, duplicate.resolution])),
     settings: [],
+    directRulesProxyId: undefined,
   }
 }
 
@@ -141,6 +147,7 @@ export function applyImportDecisions (
   const importedSettings: ImportableSettings = { ...storedSettings, ...remapped }
   const applied = decisions.settings.filter(setting => review.settingChanges.some(change => change.setting === setting))
   const ruleWrites = ruleWritesFor(stored.rules, remapped.rules ?? [], review.duplicates, decisions)
+    .map(write => withChosenProxy(write, decisions.directRulesProxyId, stored.proxyList))
   return {
     targets: {
       proxyList: applyProxies(stored.proxyList, proxies, review.duplicates, decisions, copyIdFor),
@@ -291,6 +298,12 @@ function ruleWritesFor (
     if (resolutionFor(duplicate, decisions) !== 'useNew') return []
     return [{ rule, storedIndex: duplicate.storedIndex }]
   })
+}
+
+function withChosenProxy (write: RuleWrite, chosenProxyId: string | undefined, storedProxies: ProxyListItem[]): RuleWrite {
+  if (chosenProxyId === undefined || write.rule.proxyId !== DIRECT_PROXY_ID) return write
+  if (!isIdStored(storedProxies, chosenProxyId)) return write
+  return { ...write, rule: { ...write.rule, proxyId: chosenProxyId } }
 }
 
 function applyRuleWrites (stored: ProxyRule[], writes: RuleWrite[]): ProxyRule[] {

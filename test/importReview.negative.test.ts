@@ -72,6 +72,7 @@ describe('applying decisions leaves stored data alone unless told otherwise', ()
     expect(() => applyImportDecisions(stored, verdict.accepted, review, {
       duplicates: { 'site:a.example': 'keepBoth' },
       settings: [],
+      directRulesProxyId: undefined,
     }, newId)).toThrow('Duplicate site:a.example does not offer keepBoth')
   })
 
@@ -101,6 +102,7 @@ describe('the planned group when nothing can be added', () => {
         resolution: 'keepExisting',
       }],
       rulesAlreadyPresent: 0,
+      directRules: 0,
       settingChanges: [],
       canImport: true,
     }

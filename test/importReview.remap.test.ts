@@ -24,7 +24,7 @@ const stored: ReviewTargets = {
 const newId = () => 'new-id'
 
 function decide (duplicates: Record<string, DuplicateResolution>, settings: ImportDecisions['settings'] = []): ImportDecisions {
-  return { duplicates, settings }
+  return { duplicates, settings, directRulesProxyId: undefined }
 }
 
 function applyWith (incoming: Partial<ReviewTargets>, decisions: ImportDecisions) {
