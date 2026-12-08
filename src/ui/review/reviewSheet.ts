@@ -3,6 +3,8 @@ import type { ProxyListItem } from '@customTypes/proxy'
 import type { ImportDecisions, ImportReview, ReviewDuplicate, DuplicateResolution } from '@utils/importReview'
 import { defaultDecisions, describePlanned, plannedGroupShown } from '@utils/importReview'
 import type { ImportNote, ImportableSetting, SettingChange } from '@utils/importFiles'
+import { supportsProxyOnRequest } from '@utils/env'
+import { CHROME_LIMITS_TEXT } from '@utils/ruleTuning'
 import { element } from '../dom'
 import { banner } from '../components/feedback'
 import { segmented } from '../components/controls'
@@ -64,6 +66,7 @@ function reviewBody (review: ImportReview, storedProxies: ProxyListItem[], decis
     ...plannedGroup(review),
     ...alreadyPresentGroup(review),
     ...directRulesGroup(review, storedProxies, decisions),
+    ...chromeLimitsNote(review),
     ...attentionGroup([...review.notes.refused, ...review.notes.ignored]),
     ...duplicateGroup(review.duplicates, decisions),
     ...settingGroup(review.settingChanges, decisions),
@@ -73,6 +76,12 @@ function reviewBody (review: ImportReview, storedProxies: ProxyListItem[], decis
 function plannedGroup (review: ImportReview): Node[] {
   if (!plannedGroupShown(review)) return []
   return [element('h3', {}, PLANNED_HEADING), element('p', {}, describePlanned(review.adds))]
+}
+
+function chromeLimitsNote (review: ImportReview): Node[] {
+  if (supportsProxyOnRequest || review.chromeLimitedRules === 0) return []
+  const noun = review.chromeLimitedRules === 1 ? 'rule has' : 'rules have'
+  return [banner({ tone: 'info', text: `${review.chromeLimitedRules} ${noun} limits Chrome ignores. ${CHROME_LIMITS_TEXT}` })]
 }
 
 function alreadyPresentGroup (review: ImportReview): Node[] {

@@ -103,6 +103,7 @@ describe('the planned group when nothing can be added', () => {
       }],
       rulesAlreadyPresent: 0,
       directRules: 0,
+      chromeLimitedRules: 0,
       settingChanges: [],
       canImport: true,
     }

@@ -8,6 +8,7 @@ export type TuningPhrase = {
 }
 
 export const SUMMARY_PHRASE_LIMIT = 2
+export const CHROME_LIMITS_TEXT = 'On Chrome these limits are ignored, so this rule proxies every request to its hosts. They take effect in Firefox.'
 
 const NEVER_TYPES_HELP = 'Requests of the ticked types connect directly.'
 const ONLY_TYPES_HELP = 'Only requests of the ticked types use the proxy. Every other type connects directly.'

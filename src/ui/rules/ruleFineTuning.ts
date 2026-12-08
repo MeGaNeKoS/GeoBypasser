@@ -1,7 +1,7 @@
 import { supportsProxyOnRequest } from '@utils/env'
 import { faultRowsOf } from '@utils/ruleFaults'
 import type { RuleForm } from '@utils/ruleDraft'
-import { chromeIgnoresLimits, resourceTypeHelpOf, summaryPhrasesShown, tuningPhrasesOf } from '@utils/ruleTuning'
+import { CHROME_LIMITS_TEXT, chromeIgnoresLimits, resourceTypeHelpOf, summaryPhrasesShown, tuningPhrasesOf } from '@utils/ruleTuning'
 import type { TuningPhrase } from '@utils/ruleTuning'
 import { badge, banner } from '../components/feedback'
 import type { Fault } from '../components/sheet'
@@ -18,7 +18,6 @@ const FINE_TUNING_FIELDS: readonly string[] = [
   'bypassUrlPatterns', 'forceProxyUrlPatterns', 'resourceTypeMode', 'staticExtensions', 'proxyOnlyPageHostnames',
 ]
 const INTRO_TEXT = 'Every matching request uses the proxy unless an option here narrows it.'
-const CHROME_LIMITS_TEXT = 'On Chrome these limits are ignored, so this rule proxies every request to its hosts. They take effect in Firefox.'
 const NEVER_HOSTS_HELP = 'Matching requests connect directly. Matched by scheme and host; a path in the pattern is ignored.'
 const ALWAYS_HOSTS_HELP = "Wins over 'Never proxy these hosts', 'Never proxy files matching', and the limits below."
 const HOST_PLACEHOLDER = '*://cdn.example.com/*'

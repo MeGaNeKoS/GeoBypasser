@@ -7,7 +7,9 @@ import { duplicateKeysOf, mapAfterImport } from '@utils/mapImport'
 import { storedProxyLabel } from '@utils/pageView'
 import { applyImportedProxy, duplicateIndexOf } from '@utils/proxyDraft'
 import type { DuplicateChoice } from '@utils/proxyDraft'
+import { ruleFormOf } from '@utils/ruleDraft'
 import { exportedRule } from '@utils/ruleExport'
+import { chromeIgnoresLimits } from '@utils/ruleTuning'
 
 export type ReviewTargets = Pick<GeoBypassSettings, 'proxyList' | 'rules' | 'keepAliveRules' | 'perWebsiteOverride'> & ImportableSettings
 
@@ -36,6 +38,7 @@ export interface ImportReview {
   duplicates: ReviewDuplicate[];
   rulesAlreadyPresent: number;
   directRules: number;
+  chromeLimitedRules: number;
   settingChanges: SettingChange[];
   canImport: boolean;
 }
@@ -92,6 +95,7 @@ export function reviewImport (
   const siteOverrides = remapped.perWebsiteOverride ?? {}
   const rulesAlreadyPresent = rules.filter(rule => isIdenticalToStored(stored.rules, rule)).length
   const directRules = rules.filter(rule => rule.proxyId === DIRECT_PROXY_ID && !isIdenticalToStored(stored.rules, rule)).length
+  const chromeLimitedRules = rules.filter(rule => !isIdenticalToStored(stored.rules, rule) && chromeIgnoresLimits(ruleFormOf(rule))).length
   const duplicates = [
     ...proxyDuplicates(stored.proxyList, proxies),
     ...ruleDuplicates(stored.rules, rules),
@@ -114,6 +118,7 @@ export function reviewImport (
     duplicates,
     rulesAlreadyPresent,
     directRules,
+    chromeLimitedRules,
     settingChanges,
     canImport: totalOf(adds) + duplicates.length > 0 || settingChanges.length > 0,
   }
